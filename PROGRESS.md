@@ -20,8 +20,12 @@
   Not yet verified on the real services. Mic not tested.
 
 
+- Step 5 confirmed by user on the real services.
+- Step 6: Match button (POST /api/match): Gemini lists skills, resume matched by exact word then
+  sentence-transformers (threshold 0.45, unmeasured). Bold rendering and Retry fixes.
+  Tested: pytest (8 passed), browser flow with FAKE services. The real similarity model is NOT yet tested.
+
 ## Pending
-6. JD match score, matched/missing skills with resume evidence
 7. Tailored resume (true facts only), PDF and Word download
 8. Roadmap, lessons, quiz, mini project, certificate, badge
 9. Mock interview
@@ -36,4 +40,4 @@
 - After each step: test, update this file, commit, push, wait for "ok".
 
 ## Next step
-User runs 003_chat.sql and tries a real Gemini reply. Then Step 6.
+User installs sentence-transformers and tries a real job post. Then Step 7: tailored resume.

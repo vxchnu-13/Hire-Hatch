@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import Body, { MATCH, plain } from './Card.jsx'
 import { supabase } from './supabase.js'
 
 const Speech = window.SpeechRecognition || window.webkitSpeechRecognition
@@ -58,7 +59,7 @@ export default function Chat({ session }) {
       const data = await api('/api/chat', session.access_token, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: history.slice(-20).map(({ role, content }) => ({ role, content: content.slice(0, 20000) })) }),
+        body: JSON.stringify({ messages: history.slice(-20).map(({ role, content }) => ({ role, content: plain(content).slice(0, 20000) })) }),
       })
       const answer = { role: 'assistant', content: data.reply }
       check(await supabase.from('messages').insert({ chat_id: chat.id, ...answer }))
@@ -69,10 +70,30 @@ export default function Chat({ session }) {
     setBusy(false)
   }
 
-  async function send(e) {
+  async function match(chat, history, jd) {
+    setBusy(true)
+    setError('')
+    try {
+      const data = await api('/api/match', session.access_token, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jd }),
+      })
+      const answer = { role: 'assistant', content: MATCH + JSON.stringify(data) }
+      check(await supabase.from('messages').insert({ chat_id: chat.id, ...answer }))
+      setMessages([...history, answer])
+    } catch (e) {
+      setError(e.message)
+    }
+    setBusy(false)
+  }
+
+  async function send(e, matching) {
     e.preventDefault()
     const typed = draft.trim()
     if (busy || (!typed && !attached)) return
+    const jd = (attached?.text || typed).slice(0, 15000)
+    if (matching && jd.length < 40) return setError('Paste or attach the full job post first.')
     mic.current?.stop()
     const content = attached ? `${typed || 'Please look at this file.'}\n\n[Attached: ${attached.name}]\n${attached.text}` : typed
     setBusy(true)
@@ -90,7 +111,7 @@ export default function Chat({ session }) {
       setMessages(history)
       setDraft('')
       setAttached(null)
-      await reply(chat, history)
+      await (matching ? match(chat, history, jd) : reply(chat, history))
     } catch (err) {
       setError(err.message)
       setBusy(false)
@@ -127,7 +148,7 @@ export default function Chat({ session }) {
   }
 
   function exportChat() {
-    const text = messages.map((m) => `${m.role === 'user' ? 'You' : 'HireHatch'}:\n${m.content}`).join('\n\n')
+    const text = messages.map((m) => `${m.role === 'user' ? 'You' : 'HireHatch'}:\n${plain(m.content)}`).join('\n\n')
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }))
     a.download = `${current.title.replace(/[^\p{L}\p{N} _-]/gu, '') || 'chat'}.txt`
@@ -168,16 +189,15 @@ export default function Chat({ session }) {
           {!messages.length && !busy && <p className="pt-10 text-center">Drop a job post or ask me anything.</p>}
           {messages.map((m, i) => (
             <div key={i} className={`w-fit max-w-[85%] whitespace-pre-wrap break-words rounded-xl px-4 py-3 text-sm ${m.role === 'user' ? 'ml-auto bg-coffee text-cream' : 'border border-tint bg-paper'}`}>
-              {m.content.split('\n\n[Attached: ')[0]}
-              {m.content.includes('\n\n[Attached: ') && <div className="mt-1 text-xs opacity-80">📎 {m.content.split('\n\n[Attached: ')[1].split(']')[0]}</div>}
+              <Body content={m.content} />
             </div>
           ))}
           {busy && <p className="text-sm">Please wait…</p>}
           <div ref={end} />
         </div>
-        {error && (
+        {(error || (!busy && messages.at(-1)?.role === 'user')) && (
           <p className="px-4 text-sm" role="alert">
-            {error}{' '}
+            {error || 'No reply yet.'}{' '}
             {!busy && messages.at(-1)?.role === 'user' && <button className="font-bold underline" onClick={() => reply(current, messages)}>Retry</button>}
           </p>
         )}
@@ -187,8 +207,9 @@ export default function Chat({ session }) {
             + Attach
             <input type="file" accept=".pdf,.docx" className="sr-only" onChange={attach} disabled={busy} />
           </label>
-          <input className="min-w-0 flex-1 bg-transparent px-2 py-1 text-sm outline-none" placeholder="Drop a job post or ask me anything" aria-label="Message" value={draft} maxLength={4000} onChange={(e) => setDraft(e.target.value)} />
+          <input className="min-w-0 flex-1 bg-transparent px-2 py-1 text-sm outline-none" placeholder="Drop a job post or ask me anything" aria-label="Message" value={draft} maxLength={15000} onChange={(e) => setDraft(e.target.value)} />
           {Speech && <button type="button" className={`${soft} shrink-0 ${listening ? 'bg-tint' : ''}`} onClick={talk} aria-label={listening ? 'Stop microphone' : 'Speak'}>🎤</button>}
+          <button type="button" className={`${soft} shrink-0`} onClick={(e) => send(e, true)} disabled={busy}>Match</button>
           <button className="shrink-0 rounded-full bg-coffee px-5 py-2 text-sm font-bold text-cream disabled:opacity-50" disabled={busy}>Send</button>
         </form>
       </section>
