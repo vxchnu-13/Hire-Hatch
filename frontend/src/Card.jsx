@@ -1,6 +1,9 @@
 export const MATCH = '[[match]]'
 
+export const RESUME = '[[resume]]'
+
 export function plain(content) {
+  if (content.startsWith(RESUME)) return `Your ${JSON.parse(content.slice(RESUME.length)).role} resume is saved in My Resumes.`
   if (!content.startsWith(MATCH)) return content
   const m = JSON.parse(content.slice(MATCH.length))
   return `Match score for ${m.role}: ${m.score}%\nYou have: ${m.matched.map((x) => `${x.skill} (resume: "${x.evidence}")`).join('; ') || 'none'}\nNot found in your resume: ${m.missing.join(', ') || 'none'}`
@@ -10,7 +13,20 @@ function bold(text) {
   return text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))
 }
 
-export default function Body({ content }) {
+export default function Body({ content, onTailor, onDownload, busy }) {
+  const pill = 'rounded-full bg-tint px-4 py-1.5 text-xs font-bold disabled:opacity-60'
+  if (content.startsWith(RESUME)) {
+    const r = JSON.parse(content.slice(RESUME.length))
+    return (
+      <div className="whitespace-normal">
+        <p>Your <b>{r.role} resume</b> is saved in My Resumes.</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button className={pill} onClick={() => onDownload(r.id, 'pdf')}>Download PDF</button>
+          <button className={pill} onClick={() => onDownload(r.id, 'docx')}>Download Word</button>
+        </div>
+      </div>
+    )
+  }
   if (!content.startsWith(MATCH)) {
     const [text, file] = content.split('\n\n[Attached: ')
     return (
@@ -37,8 +53,9 @@ export default function Body({ content }) {
         </details>
       )}
       {m.exact_only && <p className="mt-2 text-xs">Only exact words were compared, because the matching model did not load.</p>}
+      {!m.jd && <p className="mt-2 text-xs">Run Match again to tailor a resume for this job.</p>}
       <div className="mt-3 flex flex-wrap gap-2">
-        <button className={chip} disabled>Tailor my resume (step 7)</button>
+        <button className={pill} disabled={busy || !m.jd} onClick={() => onTailor(m)}>Tailor my resume</button>
         {m.missing.slice(0, 2).map((s) => <button key={s} className={chip} disabled>Learn {s} (step 8)</button>)}
       </div>
     </div>

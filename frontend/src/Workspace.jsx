@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import Chat from './Chat.jsx'
 import Profile from './Profile.jsx'
+import Resumes from './Resumes.jsx'
 import { supabase } from './supabase.js'
 
 const items = [
-  ['☺', 'Profile'], ['▤', 'My Resumes', 7], ['☑', 'Job Tracker', 10], ['▦', 'Calendar', 10], ['✎', 'My Learnings', 8],
+  ['☺', 'Profile'], ['▤', 'My Resumes'], ['☑', 'Job Tracker', 10], ['▦', 'Calendar', 10], ['✎', 'My Learnings', 8],
   ['✪', 'My Certificates', 8], ['★', 'Badges', 8], ['♪', 'Notifications', 10], ['▲', 'Progress Dashboard', 10],
 ]
 
@@ -29,6 +30,7 @@ export default function Workspace({ session }) {
         <Chat session={session} />
       </div>
       {view === 'Profile' && <Profile session={session} />}
+      {view === 'My Resumes' && <Resumes session={session} />}
       {item?.[2] && (
         <main className="flex-1 p-8">
           <h1 className="font-serif text-2xl font-bold">{view}</h1>

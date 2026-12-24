@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import Body, { MATCH, plain } from './Card.jsx'
+import Body, { MATCH, RESUME, plain } from './Card.jsx'
+import { download } from './download.js'
 import { supabase } from './supabase.js'
 
 const Speech = window.SpeechRecognition || window.webkitSpeechRecognition
@@ -79,9 +80,28 @@ export default function Chat({ session }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ jd }),
       })
-      const answer = { role: 'assistant', content: MATCH + JSON.stringify(data) }
+      const answer = { role: 'assistant', content: MATCH + JSON.stringify({ ...data, jd }) }
       check(await supabase.from('messages').insert({ chat_id: chat.id, ...answer }))
       setMessages([...history, answer])
+    } catch (e) {
+      setError(e.message)
+    }
+    setBusy(false)
+  }
+
+  async function tailor({ role, jd }) {
+    setBusy(true)
+    setError('')
+    try {
+      const data = await api('/api/tailor', session.access_token, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jd }),
+      })
+      const saved = check(await supabase.from('resumes').insert({ role, content: data.content }).select('id').single())
+      const answer = { role: 'assistant', content: RESUME + JSON.stringify({ id: saved.id, role }) }
+      check(await supabase.from('messages').insert({ chat_id: current.id, ...answer }))
+      setMessages((list) => [...list, answer])
     } catch (e) {
       setError(e.message)
     }
@@ -189,7 +209,7 @@ export default function Chat({ session }) {
           {!messages.length && !busy && <p className="pt-10 text-center">Drop a job post or ask me anything.</p>}
           {messages.map((m, i) => (
             <div key={i} className={`w-fit max-w-[85%] whitespace-pre-wrap break-words rounded-xl px-4 py-3 text-sm ${m.role === 'user' ? 'ml-auto bg-coffee text-cream' : 'border border-tint bg-paper'}`}>
-              <Body content={m.content} />
+              <Body content={m.content} busy={busy} onTailor={tailor} onDownload={(id, f) => download(id, f, session.access_token).catch((e) => setError(e.message))} />
             </div>
           ))}
           {busy && <p className="text-sm">Please wait…</p>}
@@ -199,6 +219,7 @@ export default function Chat({ session }) {
           <p className="px-4 text-sm" role="alert">
             {error || 'No reply yet.'}{' '}
             {!busy && messages.at(-1)?.role === 'user' && <button className="font-bold underline" onClick={() => reply(current, messages)}>Retry</button>}
+            {!busy && messages.at(-1)?.role === 'user' && <button className="ml-3 font-bold underline" onClick={() => match(current, messages, messages.at(-1).content.replace(/^[\s\S]*?\n\n\[Attached: [^\n]*\]\n/, '').slice(0, 15000))}>Retry as Match</button>}
           </p>
         )}
         {attached && <p className="px-4 text-sm">📎 {attached.name} <button className="underline" onClick={() => setAttached(null)}>Remove</button></p>}

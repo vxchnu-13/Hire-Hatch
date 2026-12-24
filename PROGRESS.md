@@ -25,8 +25,12 @@
   sentence-transformers (threshold 0.45, unmeasured). Bold rendering and Retry fixes.
   Tested: pytest (8 passed), browser flow with FAKE services. The real similarity model is NOT yet tested.
 
+- Step 6 confirmed by user with the real model.
+- Step 7: Tailor my resume (only selects and reorders original resume lines), My Resumes page,
+  PDF/Word download, supabase/004_resumes.sql. Retry as Match.
+  Tested: pytest (10 passed), browser flow with FAKE services. PDF shows non-Latin text as '?'.
+
 ## Pending
-7. Tailored resume (true facts only), PDF and Word download
 8. Roadmap, lessons, quiz, mini project, certificate, badge
 9. Mock interview
 10. Job tracker, calendar, Gmail read-only, notifications, apply after approval
@@ -40,4 +44,4 @@
 - After each step: test, update this file, commit, push, wait for "ok".
 
 ## Next step
-User installs sentence-transformers and tries a real job post. Then Step 7: tailored resume.
+User runs 004_resumes.sql and tries tailoring. Then Step 8: roadmap, lessons, quiz, certificate, badge.
