@@ -8,10 +8,13 @@
   Sign in / Sign up / Find my next step are placeholders until Step 3.
 - Step 3: sign up, login, forgot/reset password, protected /app, profiles table with RLS (supabase/001_profiles.sql).
   Tested: build; auth screens in a browser against a FAKE Supabase; RLS on local Postgres with stubbed auth.
-  NOT yet verified against the real Supabase project.
+  Real Supabase: login confirmed by user. Password reset not yet confirmed.
+- Step 4: PDF/DOCX upload, text extraction (POST /api/resume/extract), edit, save to Profile,
+  private 'resumes' bucket (supabase/002_resume.sql).
+  Tested: pytest (4 passed), RLS on local Postgres with stubs, browser flow with FAKE Supabase.
+  Not yet verified on the real project. Scanned (image) resumes are not supported.
 
 ## Pending
-4. Resume upload (PDF/DOCX), extract, correct, save to Profile
 5. Chat (docs/design/chat.png): icon sidebar (Profile, My Resumes, Job Tracker, Calendar, My Learnings,
    My Certificates, Badges, Notifications, Progress Dashboard), New chat/search/history column,
    Export chat, Attach, mic, Send, Gemini replies
@@ -30,4 +33,4 @@
 - After each step: test, update this file, commit, push, wait for "ok".
 
 ## Next step
-User runs 001_profiles.sql and sets auth URLs, verifies real sign up/reset. Then Step 4: resume upload.
+User runs 002_resume.sql and tries an upload. Then Step 5: chat (needs GEMINI_API_KEY in .env).
