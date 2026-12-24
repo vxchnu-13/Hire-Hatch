@@ -1,0 +1,29 @@
+# HireHatch progress
+
+## Done
+- Step 1: Vite + React + Tailwind frontend, FastAPI backend, /api/health, .env.example, .gitignore.
+  Tested: pytest (1 passed), vite build, health call through the dev proxy.
+
+## Pending
+2. Landing page (match docs/design/landing.png)
+3. Sign up, login, forgot/reset password, row level security (docs/design/login.png)
+4. Resume upload (PDF/DOCX), extract, correct, save to Profile
+5. Chat (docs/design/chat.png): icon sidebar (Profile, My Resumes, Job Tracker, Calendar, My Learnings,
+   My Certificates, Badges, Notifications, Progress Dashboard), New chat/search/history column,
+   Export chat, Attach, mic, Send, Gemini replies
+6. JD match score, matched/missing skills with resume evidence
+7. Tailored resume (true facts only), saved by role name, PDF and Word download
+8. Roadmap, lessons in user's language, quiz, mini project, certificate, badge
+9. Text and voice mock interview with score
+10. Job tracker, calendar, Gmail read-only, notifications, apply only after approval, proof, follow-ups
+11. Precision/recall/F1 and faithfulness tests, README, deploy
+
+## Decisions
+- Stack: React, Vite, Tailwind 4, FastAPI, Supabase, Gemini, sentence-transformers.
+- sentence-transformers gets installed at Step 6 (heavy, not needed before).
+- The screenshots in docs/design are the UI spec: match them closely.
+- Colors: coffee #442D1D, cream #FCECCF, plus tints in frontend/src/index.css.
+- After each step: test, update this file, commit, push, wait for "ok".
+
+## Next step
+Step 2: landing page.

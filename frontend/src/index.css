@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@theme {
+  --color-coffee: #442D1D;
+  --color-cream: #FCECCF;
+  --color-paper: #FFF7EA;
+  --color-tint: #F1D6AA;
+  --color-latte: #CAA882;
+  --color-mocha: #6E4D36;
+}
+
+body { @apply bg-cream text-coffee; }
