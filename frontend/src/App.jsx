@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import Landing from './Landing.jsx'
 import Auth from './Auth.jsx'
-import Profile from './Profile.jsx'
+import Workspace from './Workspace.jsx'
 import { supabase } from './supabase.js'
 
 export default function App() {
@@ -22,7 +22,7 @@ export default function App() {
       window.location.replace('/login')
       return null
     }
-    return <Profile key={session.user.id} session={session} />
+    return <Workspace key={session.user.id} session={session} />
   }
   const mode = { '/signup': 'signup', '/forgot': 'forgot', '/reset': 'reset' }[path] ?? 'login'
   return <Auth mode={mode} session={session} />

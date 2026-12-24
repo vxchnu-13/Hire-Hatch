@@ -1,0 +1,197 @@
+import { useEffect, useRef, useState } from 'react'
+import { supabase } from './supabase.js'
+
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition
+
+async function api(path, token, options) {
+  const res = await fetch(path, { ...options, headers: { Authorization: `Bearer ${token}`, ...options.headers } })
+  const data = await res.json().catch(() => null)
+  if (!res.ok || !data) throw new Error(typeof data?.detail === 'string' ? data.detail : 'Request failed. Is the backend running, and is the message short enough?')
+  return data
+}
+
+function check({ data, error }) {
+  if (error) throw new Error(error.message)
+  return data
+}
+
+export default function Chat({ session }) {
+  const [chats, setChats] = useState([])
+  const [current, setCurrent] = useState(null)
+  const [messages, setMessages] = useState([])
+  const [search, setSearch] = useState('')
+  const [draft, setDraft] = useState('')
+  const [attached, setAttached] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [listening, setListening] = useState(false)
+  const [error, setError] = useState('')
+  const end = useRef(null)
+  const mic = useRef(null)
+
+  useEffect(() => {
+    supabase.from('chats').select('id, title, created_at').order('created_at', { ascending: false })
+      .then(({ data, error }) => (error ? setError(`Could not load chats: ${error.message}`) : setChats(data)))
+    return () => mic.current?.abort()
+  }, [])
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: 'end' })
+  }, [messages, busy])
+
+  async function open(chat) {
+    setCurrent(chat)
+    setMessages([])
+    setError('')
+    if (!chat) return
+    setBusy(true)
+    try {
+      setMessages(check(await supabase.from('messages').select('role, content').eq('chat_id', chat.id).order('id')))
+    } catch (e) {
+      setError(e.message)
+    }
+    setBusy(false)
+  }
+
+  async function reply(chat, history) {
+    setBusy(true)
+    setError('')
+    try {
+      const data = await api('/api/chat', session.access_token, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: history.slice(-20).map(({ role, content }) => ({ role, content: content.slice(0, 20000) })) }),
+      })
+      const answer = { role: 'assistant', content: data.reply }
+      check(await supabase.from('messages').insert({ chat_id: chat.id, ...answer }))
+      setMessages([...history, answer])
+    } catch (e) {
+      setError(e.message)
+    }
+    setBusy(false)
+  }
+
+  async function send(e) {
+    e.preventDefault()
+    const typed = draft.trim()
+    if (busy || (!typed && !attached)) return
+    mic.current?.stop()
+    const content = attached ? `${typed || 'Please look at this file.'}\n\n[Attached: ${attached.name}]\n${attached.text}` : typed
+    setBusy(true)
+    setError('')
+    try {
+      let chat = current
+      if (!chat) {
+        chat = check(await supabase.from('chats').insert({ title: (typed || attached.name).slice(0, 40) }).select('id, title, created_at').single())
+        setCurrent(chat)
+        setChats((list) => [chat, ...list])
+      }
+      const message = { role: 'user', content }
+      check(await supabase.from('messages').insert({ chat_id: chat.id, ...message }))
+      const history = [...messages, message]
+      setMessages(history)
+      setDraft('')
+      setAttached(null)
+      await reply(chat, history)
+    } catch (err) {
+      setError(err.message)
+      setBusy(false)
+    }
+  }
+
+  async function attach(e) {
+    const file = e.target.files[0]
+    e.target.value = ''
+    if (!file) return
+    setBusy(true)
+    setError('')
+    try {
+      const body = new FormData()
+      body.append('file', file)
+      const data = await api('/api/resume/extract', session.access_token, { method: 'POST', headers: {}, body })
+      setAttached({ name: file.name, text: data.text.slice(0, 15000) })
+    } catch (err) {
+      setError(err.message)
+    }
+    setBusy(false)
+  }
+
+  function talk() {
+    if (listening) return mic.current.stop()
+    const r = new Speech()
+    r.lang = navigator.language
+    r.onresult = (ev) => setDraft((d) => `${d} ${ev.results[0][0].transcript}`.trim())
+    r.onerror = () => setError('Microphone did not work. Allow mic access and try again.')
+    r.onend = () => setListening(false)
+    mic.current = r
+    r.start()
+    setListening(true)
+  }
+
+  function exportChat() {
+    const text = messages.map((m) => `${m.role === 'user' ? 'You' : 'HireHatch'}:\n${m.content}`).join('\n\n')
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }))
+    a.download = `${current.title.replace(/[^\p{L}\p{N} _-]/gu, '') || 'chat'}.txt`
+    a.click()
+    URL.revokeObjectURL(a.href)
+  }
+
+  const shown = chats.filter((c) => c.title.toLowerCase().includes(search.toLowerCase()))
+  const days = new Map()
+  for (const c of shown) {
+    const d = new Date(c.created_at).toDateString()
+    const label = d === new Date().toDateString() ? 'Today' : d === new Date(Date.now() - 864e5).toDateString() ? 'Yesterday' : 'Earlier'
+    days.set(label, [...(days.get(label) ?? []), c])
+  }
+  const soft = 'rounded-full border border-coffee px-4 py-1.5 text-sm font-bold disabled:opacity-40'
+
+  return (
+    <>
+      <aside className="flex max-h-40 shrink-0 flex-col gap-2 overflow-y-auto border-r border-tint bg-[#F6E0B8] p-2 text-sm md:max-h-none md:w-52">
+        <button className="shrink-0 rounded-full bg-coffee py-2 font-bold text-cream disabled:opacity-50" onClick={() => open(null)} disabled={busy}>+ New chat</button>
+        <input className="shrink-0 rounded-full border border-latte bg-paper px-3 py-2" placeholder="Search chats" aria-label="Search chats" value={search} onChange={(e) => setSearch(e.target.value)} />
+        {[...days].map(([label, list]) => (
+          <div key={label}>
+            <p className="px-2 py-1 text-xs text-mocha">{label}</p>
+            {list.map((c) => (
+              <button key={c.id} disabled={busy} onClick={() => open(c)} className={`block w-full truncate rounded-lg px-2 py-2 text-left ${current?.id === c.id ? 'bg-tint font-bold' : ''}`}>{c.title}</button>
+            ))}
+          </div>
+        ))}
+      </aside>
+
+      <section className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <header className="flex items-center justify-between gap-3 border-b border-tint px-4 py-3">
+          <b className="truncate">{current?.title ?? 'New chat'}</b>
+          <button className={`${soft} shrink-0`} onClick={exportChat} disabled={!messages.length}>Export chat</button>
+        </header>
+        <div className="flex-1 space-y-3 overflow-y-auto p-4 md:px-10" aria-live="polite">
+          {!messages.length && !busy && <p className="pt-10 text-center">Drop a job post or ask me anything.</p>}
+          {messages.map((m, i) => (
+            <div key={i} className={`w-fit max-w-[85%] whitespace-pre-wrap break-words rounded-xl px-4 py-3 text-sm ${m.role === 'user' ? 'ml-auto bg-coffee text-cream' : 'border border-tint bg-paper'}`}>
+              {m.content.split('\n\n[Attached: ')[0]}
+              {m.content.includes('\n\n[Attached: ') && <div className="mt-1 text-xs opacity-80">📎 {m.content.split('\n\n[Attached: ')[1].split(']')[0]}</div>}
+            </div>
+          ))}
+          {busy && <p className="text-sm">Please wait…</p>}
+          <div ref={end} />
+        </div>
+        {error && (
+          <p className="px-4 text-sm" role="alert">
+            {error}{' '}
+            {!busy && messages.at(-1)?.role === 'user' && <button className="font-bold underline" onClick={() => reply(current, messages)}>Retry</button>}
+          </p>
+        )}
+        {attached && <p className="px-4 text-sm">📎 {attached.name} <button className="underline" onClick={() => setAttached(null)}>Remove</button></p>}
+        <form onSubmit={send} className="m-3 flex items-center gap-2 rounded-full border border-coffee bg-paper p-1.5 md:mx-10">
+          <label className={`${soft} shrink-0 cursor-pointer focus-within:outline-2`}>
+            + Attach
+            <input type="file" accept=".pdf,.docx" className="sr-only" onChange={attach} disabled={busy} />
+          </label>
+          <input className="min-w-0 flex-1 bg-transparent px-2 py-1 text-sm outline-none" placeholder="Drop a job post or ask me anything" aria-label="Message" value={draft} maxLength={4000} onChange={(e) => setDraft(e.target.value)} />
+          {Speech && <button type="button" className={`${soft} shrink-0 ${listening ? 'bg-tint' : ''}`} onClick={talk} aria-label={listening ? 'Stop microphone' : 'Speak'}>🎤</button>}
+          <button className="shrink-0 rounded-full bg-coffee px-5 py-2 text-sm font-bold text-cream disabled:opacity-50" disabled={busy}>Send</button>
+        </form>
+      </section>
+    </>
+  )
+}

@@ -13,17 +13,20 @@
   private 'resumes' bucket (supabase/002_resume.sql).
   Tested: pytest (4 passed), RLS on local Postgres with stubs, browser flow with FAKE Supabase.
   Not yet verified on the real project. Scanned (image) resumes are not supported.
+- Step 4 confirmed by user on the real project.
+- Step 5: chat screen (sidebar, chat history/search, export, attach, mic, Gemini replies via POST /api/chat),
+  tables chats/messages with RLS (supabase/003_chat.sql). Emails/phones are removed before sending to Gemini.
+  Tested: pytest (6 passed), chat RLS on local Postgres, browser flow with FAKE Supabase and Gemini.
+  Not yet verified on the real services. Mic not tested.
+
 
 ## Pending
-5. Chat (docs/design/chat.png): icon sidebar (Profile, My Resumes, Job Tracker, Calendar, My Learnings,
-   My Certificates, Badges, Notifications, Progress Dashboard), New chat/search/history column,
-   Export chat, Attach, mic, Send, Gemini replies
 6. JD match score, matched/missing skills with resume evidence
-7. Tailored resume (true facts only), saved by role name, PDF and Word download
-8. Roadmap, lessons in user's language, quiz, mini project, certificate, badge
-9. Text and voice mock interview with score
-10. Job tracker, calendar, Gmail read-only, notifications, apply only after approval, proof, follow-ups
-11. Precision/recall/F1 and faithfulness tests, README, deploy
+7. Tailored resume (true facts only), PDF and Word download
+8. Roadmap, lessons, quiz, mini project, certificate, badge
+9. Mock interview
+10. Job tracker, calendar, Gmail read-only, notifications, apply after approval
+11. Metrics tests, README, deploy
 
 ## Decisions
 - Stack: React, Vite, Tailwind 4, FastAPI, Supabase, Gemini, sentence-transformers.
@@ -33,4 +36,4 @@
 - After each step: test, update this file, commit, push, wait for "ok".
 
 ## Next step
-User runs 002_resume.sql and tries an upload. Then Step 5: chat (needs GEMINI_API_KEY in .env).
+User runs 003_chat.sql and tries a real Gemini reply. Then Step 6.

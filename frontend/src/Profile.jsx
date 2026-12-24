@@ -64,12 +64,7 @@ export default function Profile({ session }) {
   }
 
   return (
-    <div className="min-h-dvh">
-      <header className="flex items-center justify-between gap-3 bg-coffee px-6 py-3 text-cream">
-        <b>HireHatch</b>
-        <span className="ml-auto truncate text-sm">{session.user.email}</span>
-        <button className="rounded-full border border-cream px-4 py-1 text-sm" onClick={() => supabase.auth.signOut().then(() => window.location.assign('/'))}>Log out</button>
-      </header>
+    <div className="flex-1 overflow-auto">
       <main className="mx-auto max-w-3xl p-4">
         <section className="rounded-xl border border-latte bg-paper p-6">
           <h1 className="font-serif text-2xl font-bold">Profile</h1>
