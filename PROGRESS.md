@@ -3,9 +3,11 @@
 ## Done
 - Step 1: Vite + React + Tailwind frontend, FastAPI backend, /api/health, .env.example, .gitignore.
   Tested: pytest (1 passed), vite build, health call through the dev proxy.
+- Step 2: landing page matching docs/design/landing.png, mobile layout.
+  Tested: vite build; screenshots at 720x450 and 375x812, no sideways scroll.
+  Sign in / Sign up / Find my next step are placeholders until Step 3.
 
 ## Pending
-2. Landing page (match docs/design/landing.png)
 3. Sign up, login, forgot/reset password, row level security (docs/design/login.png)
 4. Resume upload (PDF/DOCX), extract, correct, save to Profile
 5. Chat (docs/design/chat.png): icon sidebar (Profile, My Resumes, Job Tracker, Calendar, My Learnings,
@@ -26,4 +28,4 @@
 - After each step: test, update this file, commit, push, wait for "ok".
 
 ## Next step
-Step 2: landing page.
+Step 3: sign up, login, forgot/reset password, row level security. Needs Supabase URL and keys in .env.

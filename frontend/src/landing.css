@@ -1,0 +1,55 @@
+/* Numbers are pixels on the 720x450 mockup (docs/design/landing.png); --u scales them. */
+.landing { --u: min(100vw / 720, 100dvh / 450); font-family: 'DejaVu Sans', sans-serif; overflow-x: hidden; }
+.stage { position: relative; width: calc(720 * var(--u)); height: max(100dvh, 450 * var(--u)); margin: 0 auto; font-size: calc(9 * var(--u)); }
+.stage header, .hero, .cards, .stairs, .card, .badge { position: absolute; }
+.stage header { left: calc(40 * var(--u)); right: calc(40 * var(--u)); top: calc(18 * var(--u)); display: flex; justify-content: space-between; align-items: center; }
+.logo { font-weight: 700; font-size: calc(14 * var(--u)); }
+.stage nav { display: flex; align-items: center; gap: calc(13 * var(--u)); }
+.pill { display: inline-flex; align-items: center; justify-content: center; border-radius: 99px; background: #442D1D; color: #FCECCF; font-weight: 700; }
+.signup { width: calc(67 * var(--u)); height: calc(23 * var(--u)); }
+.pill:hover { background: #6E4D36; }
+a:focus-visible { outline: 2px solid #442D1D; outline-offset: 3px; }
+.hero { left: calc(40 * var(--u)); top: calc(72 * var(--u)); }
+.hero h1 { font: 700 calc(34.5 * var(--u)) / calc(39 * var(--u)) 'DejaVu Serif', serif; white-space: nowrap; }
+.hero p { font-size: calc(11 * var(--u)); margin: calc(17 * var(--u)) 0 calc(20 * var(--u)); }
+.cta { width: calc(137 * var(--u)); height: calc(30 * var(--u)); font-size: calc(10 * var(--u)); }
+
+.cards { left: calc(370 * var(--u)); top: calc(55 * var(--u)); width: calc(320 * var(--u)); height: calc(280 * var(--u)); }
+.card { padding: calc(14 * var(--u)) calc(11 * var(--u)); border-radius: calc(5 * var(--u)); font-size: calc(11 * var(--u)); line-height: 1.55; box-shadow: 0 calc(7 * var(--u)) calc(16 * var(--u)) #442d1d38; }
+.card b { display: block; margin-bottom: calc(7 * var(--u)); }
+.card i { display: block; height: calc(6 * var(--u)); margin-top: calc(11 * var(--u)); border-radius: 9px; background: #442d1d2e; }
+.data { left: calc(20 * var(--u)); top: calc(31 * var(--u)); width: calc(149 * var(--u)); height: calc(184 * var(--u)); background: #F1D6AA; transform: rotate(-10deg); }
+.ml { left: calc(154 * var(--u)); top: calc(13 * var(--u)); width: calc(150 * var(--u)); height: calc(188 * var(--u)); background: #CAA882; transform: rotate(8deg); }
+.ai { left: calc(88 * var(--u)); top: calc(57 * var(--u)); width: calc(149 * var(--u)); height: calc(191 * var(--u)); background: #fff; transform: rotate(-1deg); }
+.badge { left: calc(185 * var(--u)); top: calc(228 * var(--u)); width: calc(115 * var(--u)); padding: calc(14 * var(--u)) 0; text-align: center; border-radius: calc(7 * var(--u)); background: #442D1D; color: #FCECCF; }
+
+.stairs { left: calc(40 * var(--u)); right: calc(40 * var(--u)); bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(10.5 * var(--u)); align-items: end; }
+.stairs li { padding: calc(9 * var(--u)) calc(12 * var(--u)); border-radius: calc(6 * var(--u)) calc(6 * var(--u)) 0 0; font-size: calc(8.5 * var(--u)); }
+.stairs b { display: block; font-size: calc(12 * var(--u)); margin-bottom: calc(3 * var(--u)); }
+.stairs li:nth-child(1) { height: calc(46 * var(--u)); background: #F1D6AA; }
+.stairs li:nth-child(2) { height: calc(60 * var(--u)); background: #CAA882; }
+.stairs li:nth-child(3) { height: calc(74 * var(--u)); background: #6E4D36; color: #FCECCF; }
+.stairs li:nth-child(4) { height: calc(88 * var(--u)); background: #442D1D; color: #FCECCF; }
+
+@media (max-width: 700px) {
+  .landing { --u: min(100vw / 340, 1.3px); }
+  .stage { width: auto; height: auto; min-height: 100dvh; display: flex; flex-direction: column; font-size: 12px; }
+  .stage header, .hero, .stairs { position: static; }
+  .stage header { padding: 16px; gap: 8px; }
+  .stage nav { gap: 10px; justify-content: flex-end; }
+  .stage nav a:first-child { text-align: right; font-size: 11px; }
+  .signup { width: auto; height: auto; padding: 8px 14px; white-space: nowrap; }
+  .hero { padding: 16px 20px; }
+  .hero h1 { font-size: clamp(28px, 9vw, 44px); line-height: 1.15; white-space: normal; }
+  .hero br { display: none; }
+  .hero p { font-size: 14px; margin: 14px 0 18px; }
+  .cta { width: auto; height: auto; padding: 13px 24px; font-size: 13px; }
+  .cards { position: relative; left: 0; top: 0; margin: 0 auto; }
+  .stairs { display: grid; gap: 6px; margin-top: auto; padding: 24px 12px 0; }
+  .stairs li { padding: 8px 6px; font-size: 10px; height: auto; }
+  .stairs b { font-size: 12px; }
+  .stairs li:nth-child(1) { min-height: 76px; }
+  .stairs li:nth-child(2) { min-height: 100px; }
+  .stairs li:nth-child(3) { min-height: 124px; }
+  .stairs li:nth-child(4) { min-height: 148px; }
+}

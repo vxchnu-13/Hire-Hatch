@@ -1,21 +1,9 @@
-import { StrictMode, useEffect, useState } from 'react'
+import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import '@fontsource/dejavu-sans/400.css'
+import '@fontsource/dejavu-sans/700.css'
+import '@fontsource/dejavu-serif/700.css'
 import './index.css'
+import Landing from './Landing.jsx'
 
-function App() {
-  const [status, setStatus] = useState('checking…')
-  useEffect(() => {
-    fetch('/api/health')
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((d) => setStatus(d.status))
-      .catch(() => setStatus('unreachable. Start the backend on port 8000.'))
-  }, [])
-  return (
-    <main className="p-10">
-      <h1 className="font-serif text-3xl font-bold">HireHatch</h1>
-      <p className="mt-2">API: {status}</p>
-    </main>
-  )
-}
-
-createRoot(document.getElementById('root')).render(<StrictMode><App /></StrictMode>)
+createRoot(document.getElementById('root')).render(<StrictMode><Landing /></StrictMode>)
