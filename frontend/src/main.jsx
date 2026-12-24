@@ -4,6 +4,6 @@ import '@fontsource/dejavu-sans/400.css'
 import '@fontsource/dejavu-sans/700.css'
 import '@fontsource/dejavu-serif/700.css'
 import './index.css'
-import Landing from './Landing.jsx'
+import App from './App.jsx'
 
-createRoot(document.getElementById('root')).render(<StrictMode><Landing /></StrictMode>)
+createRoot(document.getElementById('root')).render(<StrictMode><App /></StrictMode>)

@@ -20,8 +20,8 @@ export default function Landing() {
         <header>
           <a className="logo" href="/">HireHatch</a>
           <nav>
-            <a href="#signin">Already have an account? Sign in</a>
-            <a className="pill signup" href="#signup">Sign up</a>
+            <a href="/login">Already have an account? Sign in</a>
+            <a className="pill signup" href="/signup">Sign up</a>
           </nav>
         </header>
 
@@ -29,7 +29,7 @@ export default function Landing() {
           <div className="hero">
             <h1>Every skill gap{' '}<br />is just one more{' '}<br />step.</h1>
             <p>“Climb one skill at a time.”</p>
-            <a className="pill cta" href="#signup">Find my next step</a>
+            <a className="pill cta" href="/signup">Find my next step</a>
           </div>
 
           <div className="cards" aria-hidden="true">

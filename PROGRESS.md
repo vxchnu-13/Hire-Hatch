@@ -6,9 +6,11 @@
 - Step 2: landing page matching docs/design/landing.png, mobile layout.
   Tested: vite build; screenshots at 720x450 and 375x812, no sideways scroll.
   Sign in / Sign up / Find my next step are placeholders until Step 3.
+- Step 3: sign up, login, forgot/reset password, protected /app, profiles table with RLS (supabase/001_profiles.sql).
+  Tested: build; auth screens in a browser against a FAKE Supabase; RLS on local Postgres with stubbed auth.
+  NOT yet verified against the real Supabase project.
 
 ## Pending
-3. Sign up, login, forgot/reset password, row level security (docs/design/login.png)
 4. Resume upload (PDF/DOCX), extract, correct, save to Profile
 5. Chat (docs/design/chat.png): icon sidebar (Profile, My Resumes, Job Tracker, Calendar, My Learnings,
    My Certificates, Badges, Notifications, Progress Dashboard), New chat/search/history column,
@@ -28,4 +30,4 @@
 - After each step: test, update this file, commit, push, wait for "ok".
 
 ## Next step
-Step 3: sign up, login, forgot/reset password, row level security. Needs Supabase URL and keys in .env.
+User runs 001_profiles.sql and sets auth URLs, verifies real sign up/reset. Then Step 4: resume upload.
