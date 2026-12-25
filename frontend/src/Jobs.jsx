@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Gmail from './Gmail.jsx'
 import { supabase } from './supabase.js'
 
 const pill = 'rounded-full bg-coffee px-4 py-1.5 text-sm font-bold text-cream disabled:opacity-50'
@@ -168,6 +169,7 @@ export default function Jobs({ session, view }) {
               <label className="text-sm">Deadline <input name="deadline" type="date" className={field} /></label>
               <button className={pill}>Add job</button>
             </form>
+            <Gmail jobs={jobs} change={change} />
             {jobs.map((j) => <Job key={j.id} job={j} session={session} change={change} remove={remove} fail={setMessage} />)}
           </>
         )}

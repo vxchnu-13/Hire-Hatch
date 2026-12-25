@@ -48,8 +48,12 @@
   voice-only English communication test (no accent/pronunciation scoring).
   Tested: pytest (14 passed), browser flow with FAKE services and FAKE speech engine. Real mic not tested.
 
+- Step 10B: Gmail read-only updates in Job Tracker (frontend/src/Gmail.jsx, gmail.js). Google token stays in
+  browser memory; mail is not sent to the backend or Gemini; status changes only on the user's click.
+  Tested: node --test src/gmail.test.js (3 passed), vite build, browser flow with FAKE Google services.
+  Not yet verified with real Gmail.
+
 ## Pending
-10. Job tracker, calendar, Gmail read-only, notifications, apply after approval
 11. Metrics tests, README, deploy
 
 ## Decisions
@@ -60,5 +64,5 @@
 - After each step: test, update this file, commit, push, wait for "ok".
 
 ## Next step
-User tries 9B with a real mic and confirms 10A. Then Step 10B: Gmail read-only.
-- Step 10A confirmed by user on the real project.
+User adds VITE_GOOGLE_CLIENT_ID and tries 10B with real Gmail; tries 9B with a real mic.
+Then Step 11: metrics tests, README, deploy. (A public deploy using gmail.readonly needs Google verification.)
