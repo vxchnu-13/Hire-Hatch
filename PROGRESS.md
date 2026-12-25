@@ -35,8 +35,11 @@
   certificate PDF, badges. Self-graded in the browser, so certificates are not verified.
   Tested: pytest (11 passed), course flow with FAKE services. Real Gemini course not yet tested.
 
+- Step 8 confirmed by user (course and certificate).
+- Step 9: 5-question mock interview in chat (POST /api/interview), mic answers, read aloud, score.
+  Tested: pytest, browser flow with FAKE services. Voice not tested.
+
 ## Pending
-9. Mock interview
 10. Job tracker, calendar, Gmail read-only, notifications, apply after approval
 11. Metrics tests, README, deploy
 
@@ -48,4 +51,4 @@
 - After each step: test, update this file, commit, push, wait for "ok".
 
 ## Next step
-User runs 005_courses.sql and tries a course. Then Step 9: mock interview.
+User tries an interview. Then Step 10: job tracker, calendar, Gmail read-only, notifications.

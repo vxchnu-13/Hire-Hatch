@@ -3,6 +3,8 @@ import Body, { MATCH, RESUME, plain } from './Card.jsx'
 import { download } from './download.js'
 import { supabase } from './supabase.js'
 
+const INTERVIEW = 'Mock interview: '
+const isInterview = (chat, history) => chat?.title.startsWith(INTERVIEW) && !history.some((m) => m.content.startsWith('**Interview score'))
 const Speech = window.SpeechRecognition || window.webkitSpeechRecognition
 
 async function api(path, token, options) {
@@ -27,13 +29,18 @@ export default function Chat({ session, onLearn }) {
   const [busy, setBusy] = useState(false)
   const [listening, setListening] = useState(false)
   const [error, setError] = useState('')
+  const [role, setRole] = useState(null) // null = interview form closed
+  const [voice, setVoice] = useState(false)
   const end = useRef(null)
   const mic = useRef(null)
 
   useEffect(() => {
     supabase.from('chats').select('id, title, created_at').order('created_at', { ascending: false })
       .then(({ data, error }) => (error ? setError(`Could not load chats: ${error.message}`) : setChats(data)))
-    return () => mic.current?.abort()
+    return () => {
+      mic.current?.abort()
+      window.speechSynthesis?.cancel()
+    }
   }, [])
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'end' })
@@ -57,14 +64,19 @@ export default function Chat({ session, onLearn }) {
     setBusy(true)
     setError('')
     try {
-      const data = await api('/api/chat', session.access_token, {
+      const interview = isInterview(chat, history)
+      const data = await api(interview ? '/api/interview' : '/api/chat', session.access_token, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: history.slice(-20).map(({ role, content }) => ({ role, content: plain(content).slice(0, 20000) })) }),
+        body: JSON.stringify({ role: interview ? chat.title.slice(INTERVIEW.length) : undefined, messages: history.slice(-20).map(({ role, content }) => ({ role, content: plain(content).slice(0, 20000) })) }),
       })
       const answer = { role: 'assistant', content: data.reply }
       check(await supabase.from('messages').insert({ chat_id: chat.id, ...answer }))
       setMessages([...history, answer])
+      if (voice && window.speechSynthesis) {
+        window.speechSynthesis.cancel()
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(data.reply.replaceAll('*', '')))
+      }
     } catch (e) {
       setError(e.message)
     }
@@ -106,6 +118,26 @@ export default function Chat({ session, onLearn }) {
       setError(e.message)
     }
     setBusy(false)
+  }
+
+  async function interview(name, jd) {
+    const target = name.trim().slice(0, 40)
+    if (busy || target.length < 2) return
+    setBusy(true)
+    setError('')
+    try {
+      const chat = check(await supabase.from('chats').insert({ title: INTERVIEW + target }).select('id, title, created_at').single())
+      const message = { role: 'user', content: `Start my mock interview for ${target}.${jd ? `\nJob post:\n${jd}` : ''}` }
+      check(await supabase.from('messages').insert({ chat_id: chat.id, ...message }))
+      setChats((list) => [chat, ...list])
+      setCurrent(chat)
+      setMessages([message])
+      setRole(null)
+      await reply(chat, [message])
+    } catch (err) {
+      setError(err.message)
+      setBusy(false)
+    }
   }
 
   async function send(e, matching) {
@@ -189,6 +221,13 @@ export default function Chat({ session, onLearn }) {
     <>
       <aside className="flex max-h-40 shrink-0 flex-col gap-2 overflow-y-auto border-r border-tint bg-[#F6E0B8] p-2 text-sm md:max-h-none md:w-52">
         <button className="shrink-0 rounded-full bg-coffee py-2 font-bold text-cream disabled:opacity-50" onClick={() => open(null)} disabled={busy}>+ New chat</button>
+        <button className="shrink-0 rounded-full border border-coffee py-1.5 font-bold" onClick={() => setRole(role === null ? '' : null)}>Mock interview</button>
+        {role !== null && (
+          <form className="flex shrink-0 gap-1" onSubmit={(e) => { e.preventDefault(); interview(role) }}>
+            <input className="min-w-0 flex-1 rounded-full border border-latte bg-paper px-3 py-1" placeholder="Role, e.g. ML Intern" aria-label="Interview role" value={role} maxLength={40} onChange={(e) => setRole(e.target.value)} />
+            <button className="rounded-full bg-coffee px-3 font-bold text-cream" disabled={busy}>Start</button>
+          </form>
+        )}
         <input className="shrink-0 rounded-full border border-latte bg-paper px-3 py-2" placeholder="Search chats" aria-label="Search chats" value={search} onChange={(e) => setSearch(e.target.value)} />
         {[...days].map(([label, list]) => (
           <div key={label}>
@@ -203,13 +242,14 @@ export default function Chat({ session, onLearn }) {
       <section className="flex min-h-0 min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between gap-3 border-b border-tint px-4 py-3">
           <b className="truncate">{current?.title ?? 'New chat'}</b>
+          <label className="ml-auto shrink-0 text-sm"><input type="checkbox" checked={voice} onChange={(e) => { setVoice(e.target.checked); if (!e.target.checked) window.speechSynthesis?.cancel() }} /> Read aloud</label>
           <button className={`${soft} shrink-0`} onClick={exportChat} disabled={!messages.length}>Export chat</button>
         </header>
         <div className="flex-1 space-y-3 overflow-y-auto p-4 md:px-10" aria-live="polite">
           {!messages.length && !busy && <p className="pt-10 text-center">Drop a job post or ask me anything.</p>}
           {messages.map((m, i) => (
             <div key={i} className={`w-fit max-w-[85%] whitespace-pre-wrap break-words rounded-xl px-4 py-3 text-sm ${m.role === 'user' ? 'ml-auto bg-coffee text-cream' : 'border border-tint bg-paper'}`}>
-              <Body onLearn={onLearn} content={m.content} busy={busy} onTailor={tailor} onDownload={(id, f) => download(id, f, session.access_token).catch((e) => setError(e.message))} />
+              <Body onInterview={(m) => interview(m.role, m.jd)} onLearn={onLearn} content={m.content} busy={busy} onTailor={tailor} onDownload={(id, f) => download(id, f, session.access_token).catch((e) => setError(e.message))} />
             </div>
           ))}
           {busy && <p className="text-sm">Please wait…</p>}
@@ -219,7 +259,7 @@ export default function Chat({ session, onLearn }) {
           <p className="px-4 text-sm" role="alert">
             {error || 'No reply yet.'}{' '}
             {!busy && messages.at(-1)?.role === 'user' && <button className="font-bold underline" onClick={() => reply(current, messages)}>Retry</button>}
-            {!busy && messages.at(-1)?.role === 'user' && <button className="ml-3 font-bold underline" onClick={() => match(current, messages, messages.at(-1).content.replace(/^[\s\S]*?\n\n\[Attached: [^\n]*\]\n/, '').slice(0, 15000))}>Retry as Match</button>}
+            {!busy && messages.at(-1)?.role === 'user' && !isInterview(current, messages) && <button className="ml-3 font-bold underline" onClick={() => match(current, messages, messages.at(-1).content.replace(/^[\s\S]*?\n\n\[Attached: [^\n]*\]\n/, '').slice(0, 15000))}>Retry as Match</button>}
           </p>
         )}
         {attached && <p className="px-4 text-sm">📎 {attached.name} <button className="underline" onClick={() => setAttached(null)}>Remove</button></p>}
@@ -230,7 +270,7 @@ export default function Chat({ session, onLearn }) {
           </label>
           <input className="min-w-0 flex-1 bg-transparent px-2 py-1 text-sm outline-none" placeholder="Drop a job post or ask me anything" aria-label="Message" value={draft} maxLength={15000} onChange={(e) => setDraft(e.target.value)} />
           {Speech && <button type="button" className={`${soft} shrink-0 ${listening ? 'bg-tint' : ''}`} onClick={talk} aria-label={listening ? 'Stop microphone' : 'Speak'}>🎤</button>}
-          <button type="button" className={`${soft} shrink-0`} onClick={(e) => send(e, true)} disabled={busy}>Match</button>
+          {!isInterview(current, messages) && <button type="button" className={`${soft} shrink-0`} onClick={(e) => send(e, true)} disabled={busy}>Match</button>}
           <button className="shrink-0 rounded-full bg-coffee px-5 py-2 text-sm font-bold text-cream disabled:opacity-50" disabled={busy}>Send</button>
         </form>
       </section>
