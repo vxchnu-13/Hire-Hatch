@@ -17,7 +17,7 @@ function check({ data, error }) {
   return data
 }
 
-export default function Chat({ session }) {
+export default function Chat({ session, onLearn }) {
   const [chats, setChats] = useState([])
   const [current, setCurrent] = useState(null)
   const [messages, setMessages] = useState([])
@@ -209,7 +209,7 @@ export default function Chat({ session }) {
           {!messages.length && !busy && <p className="pt-10 text-center">Drop a job post or ask me anything.</p>}
           {messages.map((m, i) => (
             <div key={i} className={`w-fit max-w-[85%] whitespace-pre-wrap break-words rounded-xl px-4 py-3 text-sm ${m.role === 'user' ? 'ml-auto bg-coffee text-cream' : 'border border-tint bg-paper'}`}>
-              <Body content={m.content} busy={busy} onTailor={tailor} onDownload={(id, f) => download(id, f, session.access_token).catch((e) => setError(e.message))} />
+              <Body onLearn={onLearn} content={m.content} busy={busy} onTailor={tailor} onDownload={(id, f) => download(id, f, session.access_token).catch((e) => setError(e.message))} />
             </div>
           ))}
           {busy && <p className="text-sm">Please wait…</p>}

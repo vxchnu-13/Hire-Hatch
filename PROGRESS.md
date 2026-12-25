@@ -30,8 +30,12 @@
   PDF/Word download, supabase/004_resumes.sql. Retry as Match.
   Tested: pytest (10 passed), browser flow with FAKE services. PDF shows non-Latin text as '?'.
 
+- Step 7 confirmed by user.
+- Step 8: courses (supabase/005_courses.sql), roadmap, lessons in 4 languages, quiz, mini project,
+  certificate PDF, badges. Self-graded in the browser, so certificates are not verified.
+  Tested: pytest (11 passed), course flow with FAKE services. Real Gemini course not yet tested.
+
 ## Pending
-8. Roadmap, lessons, quiz, mini project, certificate, badge
 9. Mock interview
 10. Job tracker, calendar, Gmail read-only, notifications, apply after approval
 11. Metrics tests, README, deploy
@@ -44,4 +48,4 @@
 - After each step: test, update this file, commit, push, wait for "ok".
 
 ## Next step
-User runs 004_resumes.sql and tries tailoring. Then Step 8: roadmap, lessons, quiz, certificate, badge.
+User runs 005_courses.sql and tries a course. Then Step 9: mock interview.

@@ -13,7 +13,7 @@ function bold(text) {
   return text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))
 }
 
-export default function Body({ content, onTailor, onDownload, busy }) {
+export default function Body({ content, onLearn, onTailor, onDownload, busy }) {
   const pill = 'rounded-full bg-tint px-4 py-1.5 text-xs font-bold disabled:opacity-60'
   if (content.startsWith(RESUME)) {
     const r = JSON.parse(content.slice(RESUME.length))
@@ -37,7 +37,6 @@ export default function Body({ content, onTailor, onDownload, busy }) {
     )
   }
   const m = JSON.parse(content.slice(MATCH.length))
-  const chip = 'rounded-full bg-tint px-4 py-1.5 text-xs font-bold opacity-60'
   return (
     <div className="whitespace-normal">
       <b>Match score: {m.score}%</b>
@@ -56,7 +55,7 @@ export default function Body({ content, onTailor, onDownload, busy }) {
       {!m.jd && <p className="mt-2 text-xs">Run Match again to tailor a resume for this job.</p>}
       <div className="mt-3 flex flex-wrap gap-2">
         <button className={pill} disabled={busy || !m.jd} onClick={() => onTailor(m)}>Tailor my resume</button>
-        {m.missing.slice(0, 2).map((s) => <button key={s} className={chip} disabled>Learn {s} (step 8)</button>)}
+        {m.missing.slice(0, 2).map((s) => <button key={s} className={pill} onClick={() => onLearn(s)}>Learn {s}</button>)}
       </div>
     </div>
   )
