@@ -61,3 +61,4 @@
 
 ## Next step
 User tries 9B with a real mic and confirms 10A. Then Step 10B: Gmail read-only.
+- Step 10A confirmed by user on the real project.
