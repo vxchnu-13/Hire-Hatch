@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.chat import router as chat_router
+from app.communication import router as communication_router
 from app.followup import router as followup_router
 from app.interview import router as interview_router
 from app.learn import router as learn_router
@@ -23,6 +24,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(resume_router)
+app.include_router(communication_router)
 app.include_router(followup_router)
 app.include_router(interview_router)
 app.include_router(learn_router)

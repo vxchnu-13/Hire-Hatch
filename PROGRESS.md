@@ -44,6 +44,10 @@
   follow-up drafts, progress dashboard (supabase/006_jobs.sql).
   Tested: DB approval constraint on local Postgres, browser flow with FAKE services.
 
+- Step 9B (user request): chat share/delete, continuous voice typing, hands-free voice mock interview,
+  voice-only English communication test (no accent/pronunciation scoring).
+  Tested: pytest (14 passed), browser flow with FAKE services and FAKE speech engine. Real mic not tested.
+
 ## Pending
 10. Job tracker, calendar, Gmail read-only, notifications, apply after approval
 11. Metrics tests, README, deploy
@@ -56,4 +60,4 @@
 - After each step: test, update this file, commit, push, wait for "ok".
 
 ## Next step
-User runs 006_jobs.sql and tries it. Then Step 10B: Gmail read-only (needs Google Cloud OAuth).
+User tries 9B with a real mic and confirms 10A. Then Step 10B: Gmail read-only.

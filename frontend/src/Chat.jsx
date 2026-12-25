@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import Body, { MATCH, RESUME, plain } from './Card.jsx'
 import { download } from './download.js'
+import Voice, { finished } from './Voice.jsx'
 import { supabase } from './supabase.js'
 
 const INTERVIEW = 'Mock interview: '
-const isInterview = (chat, history) => chat?.title.startsWith(INTERVIEW) && !history.some((m) => m.content.startsWith('**Interview score'))
+const isInterview = (chat, history) => chat?.title.startsWith(INTERVIEW) && !finished(history)
 const Speech = window.SpeechRecognition || window.webkitSpeechRecognition
 
 async function api(path, token, options) {
@@ -31,6 +32,9 @@ export default function Chat({ session, onLearn }) {
   const [error, setError] = useState('')
   const [role, setRole] = useState(null) // null = interview form closed
   const [voice, setVoice] = useState(false)
+  const [talking, setTalking] = useState(null)
+  const [menu, setMenu] = useState(null) // { id, sure }
+  const [note, setNote] = useState('')
   const end = useRef(null)
   const mic = useRef(null)
 
@@ -191,7 +195,10 @@ export default function Chat({ session, onLearn }) {
     if (listening) return mic.current.stop()
     const r = new Speech()
     r.lang = navigator.language
-    r.onresult = (ev) => setDraft((d) => `${d} ${ev.results[0][0].transcript}`.trim())
+    const before = draft
+    r.continuous = true
+    r.interimResults = true
+    r.onresult = (ev) => setDraft(`${before} ${Array.from(ev.results, (x) => x[0].transcript).join(' ')}`.trim())
     r.onerror = () => setError('Microphone did not work. Allow mic access and try again.')
     r.onend = () => setListening(false)
     mic.current = r
@@ -199,8 +206,42 @@ export default function Chat({ session, onLearn }) {
     setListening(true)
   }
 
+  const transcript = (list) => list.map((m) => `${m.role === 'user' ? 'You' : 'HireHatch'}:\n${plain(m.content)}`).join('\n\n')
+
+  async function share(chat) {
+    setError('')
+    try {
+      const list = check(await supabase.from('messages').select('role, content').eq('chat_id', chat.id).order('id'))
+      const text = `${chat.title}\n\n${transcript(list)}`
+      if (navigator.share) await navigator.share({ title: chat.title, text })
+      else {
+        await navigator.clipboard.writeText(text)
+        setNote('Chat copied. Check it for personal details before pasting.')
+      }
+    } catch (e) {
+      if (e.name !== 'AbortError') setError(`Could not share: ${e.message}`)
+    }
+    setMenu(null)
+  }
+
+  async function remove(chat) {
+    if (menu?.sure !== true) return setMenu({ id: chat.id, sure: true })
+    const { error } = await supabase.from('chats').delete().eq('id', chat.id)
+    if (error) return setError(`Delete failed: ${error.message}`)
+    setChats((list) => list.filter((c) => c.id !== chat.id))
+    if (current?.id === chat.id) open(null)
+    setMenu(null)
+  }
+
+  async function closeVoice(chat) {
+    setTalking(null)
+    if (!chat) return
+    setChats((list) => (list.some((c) => c.id === chat.id) ? list : [chat, ...list]))
+    await open(chat)
+  }
+
   function exportChat() {
-    const text = messages.map((m) => `${m.role === 'user' ? 'You' : 'HireHatch'}:\n${plain(m.content)}`).join('\n\n')
+    const text = transcript(messages)
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }))
     a.download = `${current.title.replace(/[^\p{L}\p{N} _-]/gu, '') || 'chat'}.txt`
@@ -225,15 +266,29 @@ export default function Chat({ session, onLearn }) {
         {role !== null && (
           <form className="flex shrink-0 gap-1" onSubmit={(e) => { e.preventDefault(); interview(role) }}>
             <input className="min-w-0 flex-1 rounded-full border border-latte bg-paper px-3 py-1" placeholder="Role, e.g. ML Intern" aria-label="Interview role" value={role} maxLength={40} onChange={(e) => setRole(e.target.value)} />
-            <button className="rounded-full bg-coffee px-3 font-bold text-cream" disabled={busy}>Start</button>
+            <button className="rounded-full bg-coffee px-3 font-bold text-cream" disabled={busy}>Text</button>
+            <button type="button" className="rounded-full bg-coffee px-3 font-bold text-cream" disabled={busy} onClick={() => { if (role.trim().length > 1) { setTalking({ title: INTERVIEW + role.trim().slice(0, 40) }); setRole(null) } }}>Voice</button>
           </form>
         )}
+        <button className="shrink-0 rounded-full border border-coffee py-1.5 font-bold" onClick={() => setTalking({ title: 'Communication test' })} disabled={busy}>Communication test</button>
+        {note && <p role="status" className="shrink-0 text-xs">{note}</p>}
         <input className="shrink-0 rounded-full border border-latte bg-paper px-3 py-2" placeholder="Search chats" aria-label="Search chats" value={search} onChange={(e) => setSearch(e.target.value)} />
         {[...days].map(([label, list]) => (
           <div key={label}>
             <p className="px-2 py-1 text-xs text-mocha">{label}</p>
             {list.map((c) => (
-              <button key={c.id} disabled={busy} onClick={() => open(c)} className={`block w-full truncate rounded-lg px-2 py-2 text-left ${current?.id === c.id ? 'bg-tint font-bold' : ''}`}>{c.title}</button>
+              <div key={c.id}>
+                <div className={`flex items-center rounded-lg ${current?.id === c.id ? 'bg-tint font-bold' : ''}`}>
+                  <button disabled={busy} onClick={() => open(c)} className="min-w-0 flex-1 truncate px-2 py-2 text-left">{c.title}</button>
+                  <button className="px-2" aria-label={`Options for ${c.title}`} onClick={() => setMenu(menu?.id === c.id ? null : { id: c.id })}>⋯</button>
+                </div>
+                {menu?.id === c.id && (
+                  <div className="flex gap-3 px-2 py-1 text-xs font-bold">
+                    <button onClick={() => share(c)}>Share</button>
+                    <button onClick={() => remove(c)} disabled={busy}>{menu.sure ? 'Click again to delete' : 'Delete'}</button>
+                  </div>
+                )}
+              </div>
             ))}
           </div>
         ))}
@@ -263,6 +318,9 @@ export default function Chat({ session, onLearn }) {
           </p>
         )}
         {attached && <p className="px-4 text-sm">📎 {attached.name} <button className="underline" onClick={() => setAttached(null)}>Remove</button></p>}
+        {current?.title === 'Communication test' && !finished(messages) ? (
+          <button className="m-4 rounded-full bg-coffee py-3 font-bold text-cream" onClick={() => setTalking({ title: current.title, existing: current })} disabled={busy}>🎤 Continue by voice</button>
+        ) : (
         <form onSubmit={send} className="m-3 flex items-center gap-2 rounded-full border border-coffee bg-paper p-1.5 md:mx-10">
           <label className={`${soft} shrink-0 cursor-pointer focus-within:outline-2`}>
             + Attach
@@ -273,7 +331,9 @@ export default function Chat({ session, onLearn }) {
           {!isInterview(current, messages) && <button type="button" className={`${soft} shrink-0`} onClick={(e) => send(e, true)} disabled={busy}>Match</button>}
           <button className="shrink-0 rounded-full bg-coffee px-5 py-2 text-sm font-bold text-cream disabled:opacity-50" disabled={busy}>Send</button>
         </form>
+        )}
       </section>
+      {talking && <Voice session={session} title={talking.title} existing={talking.existing} onClose={closeVoice} />}
     </>
   )
 }
