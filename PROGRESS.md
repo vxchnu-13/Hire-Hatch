@@ -39,6 +39,11 @@
 - Step 9: 5-question mock interview in chat (POST /api/interview), mic answers, read aloud, score.
   Tested: pytest, browser flow with FAKE services. Voice not tested.
 
+- Step 9 confirmed by user.
+- Step 10A: job tracker, calendar, notifications (in-app), approval + proof before 'applied',
+  follow-up drafts, progress dashboard (supabase/006_jobs.sql).
+  Tested: DB approval constraint on local Postgres, browser flow with FAKE services.
+
 ## Pending
 10. Job tracker, calendar, Gmail read-only, notifications, apply after approval
 11. Metrics tests, README, deploy
@@ -51,4 +56,4 @@
 - After each step: test, update this file, commit, push, wait for "ok".
 
 ## Next step
-User tries an interview. Then Step 10: job tracker, calendar, Gmail read-only, notifications.
+User runs 006_jobs.sql and tries it. Then Step 10B: Gmail read-only (needs Google Cloud OAuth).

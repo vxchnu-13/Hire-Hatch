@@ -1,19 +1,19 @@
 import { useState } from 'react'
 import Chat from './Chat.jsx'
+import Jobs from './Jobs.jsx'
 import Learn from './Learn.jsx'
 import Profile from './Profile.jsx'
 import Resumes from './Resumes.jsx'
 import { supabase } from './supabase.js'
 
 const items = [
-  ['☺', 'Profile'], ['▤', 'My Resumes'], ['☑', 'Job Tracker', 10], ['▦', 'Calendar', 10], ['✎', 'My Learnings'],
-  ['✪', 'My Certificates'], ['★', 'Badges'], ['♪', 'Notifications', 10], ['▲', 'Progress Dashboard', 10],
+  ['☺', 'Profile'], ['▤', 'My Resumes'], ['☑', 'Job Tracker'], ['▦', 'Calendar'], ['✎', 'My Learnings'],
+  ['✪', 'My Certificates'], ['★', 'Badges'], ['♪', 'Notifications'], ['▲', 'Progress Dashboard'],
 ]
 
 export default function Workspace({ session }) {
   const [view, setView] = useState('Chat')
   const [skill, setSkill] = useState('')
-  const item = items.find((i) => i[1] === view)
   const link = (name) => `flex shrink-0 items-center gap-3 rounded-lg px-3 py-2 text-left ${view === name ? 'bg-mocha' : 'hover:bg-mocha'}`
 
   return (
@@ -34,12 +34,7 @@ export default function Workspace({ session }) {
       {view === 'Profile' && <Profile session={session} />}
       {view === 'My Resumes' && <Resumes session={session} />}
       {['My Learnings', 'My Certificates', 'Badges'].includes(view) && <Learn key={view} session={session} view={view} skill={skill} />}
-      {item?.[2] && (
-        <main className="flex-1 p-8">
-          <h1 className="font-serif text-2xl font-bold">{view}</h1>
-          <p className="mt-2">Coming in step {item[2]}.</p>
-        </main>
-      )}
+      {['Job Tracker', 'Calendar', 'Notifications', 'Progress Dashboard'].includes(view) && <Jobs key={view} session={session} view={view} />}
     </div>
   )
 }
