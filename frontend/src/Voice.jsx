@@ -21,6 +21,7 @@ export default function Voice({ session, title, existing, onClose }) {
   const seconds = useRef([])
   const rec = useRef(null)
   const alive = useRef(true)
+  const silent = useRef(0)
 
   useEffect(() => {
     alive.current = true
@@ -55,6 +56,7 @@ export default function Voice({ session, title, existing, onClose }) {
     let start = 0
     let last = 0
     let quiet
+    let blocked = false
     r.lang = 'en-IN'
     r.continuous = true
     r.interimResults = true
@@ -66,11 +68,17 @@ export default function Voice({ session, title, existing, onClose }) {
       clearTimeout(quiet)
       quiet = setTimeout(() => r.stop(), 4000)
     }
-    r.onerror = (e) => e.error !== 'no-speech' && e.error !== 'aborted' && setError('Microphone problem. Allow mic access and use Chrome.')
+    r.onerror = (e) => {
+      if (e.error === 'no-speech' || e.error === 'aborted') return
+      blocked = true
+      setError(e.error === 'network' ? 'Speech service unreachable. Check your internet.' : 'Microphone problem. Allow mic access and use Chrome.')
+    }
     r.onend = () => {
       clearTimeout(quiet)
       if (!alive.current || rec.current !== r) return
-      if (!text) return setPhase('paused')
+      // Chrome ends recognition after a short silence: keep waiting a few rounds before pausing
+      if (!text) return !blocked && silent.current++ < 3 ? listen() : setPhase('paused')
+      silent.current = 0
       answer(text, (last - start) / 1000)
     }
     rec.current = r
@@ -139,6 +147,7 @@ export default function Voice({ session, title, existing, onClose }) {
 
   function retry() {
     if (!history.current.length || history.current.at(-1).role === 'user') return next().catch(fail)
+    silent.current = 0
     listen()
   }
 

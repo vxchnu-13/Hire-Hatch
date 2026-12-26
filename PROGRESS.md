@@ -65,4 +65,5 @@
 
 ## Next step
 User adds VITE_GOOGLE_CLIENT_ID and tries 10B with real Gmail; tries 9B with a real mic.
+Fixed: communication test opens without an AI wait; listening retries on silence; stricter interview suggestion.
 Then Step 11: metrics tests, README, deploy. (A public deploy using gmail.readonly needs Google verification.)

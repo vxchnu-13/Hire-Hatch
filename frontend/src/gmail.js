@@ -2,7 +2,7 @@
 const RULES = [
   ['rejected', /unfortunately|regret to inform|not (be )?(moving|proceeding) forward|not (been )?(selected|shortlisted)|other candidates/i],
   ['offer', /offer letter|(pleased|happy|delighted|excited) to (offer you|extend (you )?an offer)|job offer/i],
-  ['interview', /interview|shortlisted|schedule a (call|discussion)/i],
+  ['interview', /interview (is |has been )?(invite|invitation|scheduled|round|call|slot)|(invit\w+|schedul\w+)[^.]{0,40}interview|you (are|have been|were|'ve been) shortlisted|schedule a (call|discussion)/i],
 ]
 
 export const suggest = (text) => RULES.find(([, rule]) => rule.test(text))?.[0] ?? null

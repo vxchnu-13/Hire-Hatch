@@ -9,6 +9,8 @@ from app.resume import current_user
 
 router = APIRouter()
 QUESTIONS = 5
+# fixed opener, so the test starts without waiting for the AI
+FIRST = "Question 1 of 5. Please introduce yourself in a few sentences."
 
 ASK = (
     "You are a friendly spoken-English assessor for a college student. Ask exactly ONE short question, "
@@ -54,6 +56,8 @@ def report(raw: str, answers: list[str], seconds: list[float]) -> str:
 @router.post("/api/communication")
 def communication(req: CommunicationRequest, user=Depends(current_user)):
     answers = [m.content for m in req.messages if m.role == "user"][1:]
+    if not answers:
+        return {"reply": FIRST}
     safe = [chat.Message(role=m.role, content=chat.redact(m.content) or "-") for m in req.messages]
     if len(answers) >= QUESTIONS:
         return {"reply": report(chat.ask_gemini(GRADE, safe), answers, req.seconds)}
