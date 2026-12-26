@@ -53,4 +53,4 @@ def interview(req: InterviewRequest, user=Depends(current_user), authorization: 
         return {"reply": report(chat.ask_gemini(GRADE.format(role=req.role), safe))}
     resume = chat.redact(chat.load_resume(user["id"], authorization))
     system = ASK.format(role=req.role, n=answers + 1, total=QUESTIONS) + f"\n\n<resume>\n{resume}\n</resume>"
-    return {"reply": chat.ask_gemini(system, safe)}
+    return {"reply": chat.ask_gemini(system, safe, fast=True)}

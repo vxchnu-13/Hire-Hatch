@@ -44,7 +44,7 @@ def load_resume(user_id: str, authorization: str) -> str:
     return rows[0]["resume_text"] if rows else ""
 
 
-def ask_gemini(system: str, messages: list[Message]) -> str:
+def ask_gemini(system: str, messages: list[Message], fast: bool = False) -> str:
     key = os.getenv("GEMINI_API_KEY")
     if not key:
         raise HTTPException(500, "GEMINI_API_KEY is missing in .env. Add it and restart the backend.")
@@ -58,10 +58,12 @@ def ask_gemini(system: str, messages: list[Message]) -> str:
     base = os.getenv("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com")
     status = 0
     # second model is the fallback when the first is busy, over quota or unavailable
-    for model in (os.getenv("GEMINI_MODEL") or "gemini-3.8-flash", "gemini-3.5-flash-lite"):
+    models = (os.getenv("GEMINI_MODEL") or "gemini-3.8-flash", "gemini-3.5-flash-lite")
+    # fast: short spoken questions try the lighter model first and give up on a slow one sooner
+    for model in models[::-1] if fast else models:
         try:
             res = httpx.post(f"{base}/v1beta/models/{model}:generateContent",
-                             headers={"x-goog-api-key": key}, json=body, timeout=60)
+                             headers={"x-goog-api-key": key}, json=body, timeout=20 if fast else 60)
         except httpx.HTTPError:
             continue
         status = res.status_code

@@ -61,4 +61,4 @@ def communication(req: CommunicationRequest, user=Depends(current_user)):
     safe = [chat.Message(role=m.role, content=chat.redact(m.content) or "-") for m in req.messages]
     if len(answers) >= QUESTIONS:
         return {"reply": report(chat.ask_gemini(GRADE, safe), answers, req.seconds)}
-    return {"reply": chat.ask_gemini(ASK.format(n=len(answers) + 1, total=QUESTIONS), safe)}
+    return {"reply": chat.ask_gemini(ASK.format(n=len(answers) + 1, total=QUESTIONS), safe, fast=True)}

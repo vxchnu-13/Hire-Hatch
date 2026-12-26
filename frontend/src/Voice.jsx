@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { supabase } from './supabase.js'
 
 const Speech = window.SpeechRecognition || window.webkitSpeechRecognition
+const QUIET = 6000 // silence after speech before the answer is sent
 export const finished = (history) => history.some((m) => /^\*\*(Interview|Communication) score/.test(m.content))
 
 function check({ data, error }) {
@@ -21,7 +22,7 @@ export default function Voice({ session, title, existing, onClose }) {
   const seconds = useRef([])
   const rec = useRef(null)
   const alive = useRef(true)
-  const silent = useRef(0)
+  const finish = useRef(null)
 
   useEffect(() => {
     alive.current = true
@@ -48,44 +49,61 @@ export default function Voice({ session, title, existing, onClose }) {
     window.speechSynthesis.speak(u)
   }
 
+  // One answer can span several recognition sessions: Chrome ends them on its own during pauses.
+  // Only our quiet timer or "Done speaking" sends it.
   function listen() {
     window.speechSynthesis?.cancel()
     rec.current?.abort()
-    const r = new Speech()
+    let before = ''
     let text = ''
     let start = 0
     let last = 0
     let quiet
+    let send = false
     let blocked = false
-    r.lang = 'en-IN'
-    r.continuous = true
-    r.interimResults = true
-    r.onresult = (e) => {
-      last = Date.now()
-      start ||= last
-      text = Array.from(e.results, (x) => x[0].transcript).join(' ').trim()
-      setHeard(text)
-      clearTimeout(quiet)
-      quiet = setTimeout(() => r.stop(), 4000)
+    let empty = 0
+
+    const stop = () => {
+      send = true
+      rec.current.stop()
     }
-    r.onerror = (e) => {
-      if (e.error === 'no-speech' || e.error === 'aborted') return
-      blocked = true
-      setError(e.error === 'network' ? 'Speech service unreachable. Check your internet.' : 'Microphone problem. Allow mic access and use Chrome.')
+
+    function session() {
+      const r = new Speech()
+      r.lang = 'en-IN'
+      r.continuous = true
+      r.interimResults = true
+      r.onresult = (e) => {
+        last = Date.now()
+        start ||= last
+        empty = 0
+        text = [before, ...Array.from(e.results, (x) => x[0].transcript)].join(' ').trim()
+        setHeard(text)
+        clearTimeout(quiet)
+        quiet = setTimeout(stop, QUIET)
+      }
+      r.onerror = (e) => {
+        if (e.error === 'no-speech' || e.error === 'aborted') return
+        blocked = true
+        setError(e.error === 'network' ? 'Speech service unreachable. Check your internet.' : 'Microphone problem. Allow mic access and use Chrome.')
+      }
+      r.onend = () => {
+        if (!alive.current || rec.current !== r) return
+        before = text
+        if (!send && !blocked && (text || empty++ < 5)) return session()
+        clearTimeout(quiet)
+        if (!text) return setPhase('paused')
+        answer(text, (last - start) / 1000)
+      }
+      rec.current = r
+      r.start()
     }
-    r.onend = () => {
-      clearTimeout(quiet)
-      if (!alive.current || rec.current !== r) return
-      // Chrome ends recognition after a short silence: keep waiting a few rounds before pausing
-      if (!text) return !blocked && silent.current++ < 3 ? listen() : setPhase('paused')
-      silent.current = 0
-      answer(text, (last - start) / 1000)
-    }
-    rec.current = r
+
+    finish.current = stop
     setHeard('')
     setError('')
     setPhase('listening')
-    r.start()
+    session()
   }
 
   async function save(message) {
@@ -147,7 +165,6 @@ export default function Voice({ session, title, existing, onClose }) {
 
   function retry() {
     if (!history.current.length || history.current.at(-1).role === 'user') return next().catch(fail)
-    silent.current = 0
     listen()
   }
 
@@ -165,11 +182,11 @@ export default function Voice({ session, title, existing, onClose }) {
       <div className="flex flex-wrap justify-center gap-3">
         {phase === 'idle' && <button className={button} onClick={begin} disabled={!Speech}>Start</button>}
         {phase === 'speaking' && <button className={button} onClick={listen}>Skip and speak</button>}
-        {phase === 'listening' && <button className={button} onClick={() => rec.current.stop()}>Done speaking</button>}
+        {phase === 'listening' && <button className={button} onClick={() => finish.current()}>Done speaking</button>}
         {phase === 'paused' && <button className={button} onClick={retry}>Tap to continue</button>}
         <button className="rounded-full border border-cream px-6 py-2" onClick={() => onClose(chat.current)}>{phase === 'done' ? 'Close' : 'Exit'}</button>
       </div>
-      {phase === 'idle' && <p className="max-w-md text-sm opacity-80">Speak your answers in English. It sends after 4 seconds of silence. Your browser’s speech service converts your voice to text.</p>}
+      {phase === 'idle' && <p className="max-w-md text-sm opacity-80">Speak your answers in English. It sends after 6 seconds of silence, or tap Done speaking. Your browser’s speech service converts your voice to text.</p>}
     </div>
   )
 }
