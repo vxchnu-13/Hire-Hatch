@@ -1,4 +1,5 @@
 import json
+import random
 import re
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -9,14 +10,16 @@ from app.resume import current_user
 
 router = APIRouter()
 QUESTIONS = 5
-# fixed opener, so the test starts without waiting for the AI
-FIRST = "Question 1 of 5. Please introduce yourself in a few sentences."
-
+# built-in questions, so the test moves on without waiting for the AI (only the score uses it)
 ASK = (
-    "You are a friendly spoken-English assessor for a college student. Ask exactly ONE short question, "
-    "number {n} of {total}, to be read aloud. Vary it: self-introduction, daily life, describing something, "
-    "an opinion, a workplace situation. React in a few words to the last answer, then ask. Plain text only."
+    ("Please introduce yourself in a few sentences.", "Tell me a little about yourself and your studies."),
+    ("How do you usually spend your day?", "What did you do last weekend?"),
+    ("Describe a place you like to visit.", "Describe a person who has inspired you."),
+    ("Do you prefer working alone or in a team? Why?", "Is online learning better than classroom learning? Why?"),
+    ("Your teammate misses a deadline. What would you say to them?",
+     "You will be late for an important meeting. How would you inform your manager?"),
 )
+
 GRADE = (
     "Assess the student's spoken English from these speech-to-text transcripts. Ignore punctuation and "
     "capital letters, which the software adds. Judge only what was said; very short answers score low. "
@@ -56,9 +59,8 @@ def report(raw: str, answers: list[str], seconds: list[float]) -> str:
 @router.post("/api/communication")
 def communication(req: CommunicationRequest, user=Depends(current_user)):
     answers = [m.content for m in req.messages if m.role == "user"][1:]
-    if not answers:
-        return {"reply": FIRST}
+    if len(answers) < QUESTIONS:
+        n = len(answers)
+        return {"reply": f"Question {n + 1} of {QUESTIONS}. {random.choice(ASK[n])}"}
     safe = [chat.Message(role=m.role, content=chat.redact(m.content) or "-") for m in req.messages]
-    if len(answers) >= QUESTIONS:
-        return {"reply": report(chat.ask_gemini(GRADE, safe), answers, req.seconds)}
-    return {"reply": chat.ask_gemini(ASK.format(n=len(answers) + 1, total=QUESTIONS), safe, fast=True)}
+    return {"reply": report(chat.ask_gemini(GRADE, safe), answers, req.seconds)}
