@@ -56,6 +56,10 @@
 ## Pending
 11. Metrics tests, README, deploy
 
+- Step 11 (in progress): deploy settings (render.yaml, frontend/vercel.json, VITE_API_URL), README.
+  sentence-transformers moved to backend/requirements-ml.txt (not installed on the free host).
+  Tested: pytest (15 passed), vite build. Not yet deployed. Metrics tests still to do.
+
 ## Decisions
 - Stack: React, Vite, Tailwind 4, FastAPI, Supabase, Gemini, sentence-transformers.
 - sentence-transformers gets installed at Step 6 (heavy, not needed before).

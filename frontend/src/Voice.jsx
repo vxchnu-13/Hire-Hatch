@@ -1,3 +1,4 @@
+import { API } from './config.js'
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from './supabase.js'
 
@@ -126,7 +127,7 @@ export default function Voice({ session, title, existing, onClose }) {
     setPhase('thinking')
     setError('')
     const messages = history.current.slice(-20).map(({ role, content }) => ({ role, content }))
-    const res = await fetch(isTest ? '/api/communication' : '/api/interview', {
+    const res = await fetch(API + (isTest ? '/api/communication' : '/api/interview'), {
       method: 'POST',
       headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(isTest ? { messages, seconds: seconds.current.slice(-10) } : { messages, role: title.slice('Mock interview: '.length) }),

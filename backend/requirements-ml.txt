@@ -1,0 +1,2 @@
+# Similar-skill matching. Heavy (torch): skipped on the free host, where Match uses exact words.
+sentence-transformers>=3,<7

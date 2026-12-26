@@ -1,3 +1,4 @@
+import { API } from './config.js'
 import { useEffect, useState } from 'react'
 import Gmail from './Gmail.jsx'
 import { supabase } from './supabase.js'
@@ -49,7 +50,7 @@ function Job({ job, session, change, remove, fail }) {
 
   async function followUp() {
     setBusy(true)
-    const res = await fetch('/api/followup', {
+    const res = await fetch(`${API}/api/followup`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ company: job.company, role: job.role, applied_on: day(job.applied_at) }),

@@ -1,3 +1,4 @@
+import { API } from './config.js'
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase.js'
 
@@ -6,7 +7,7 @@ const box = 'rounded-xl border border-latte bg-paper p-4'
 const day = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 
 async function post(path, token, body) {
-  const res = await fetch(path, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  const res = await fetch(API + path, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
   if (!res.ok) {
     const data = await res.json().catch(() => null)
     throw new Error(typeof data?.detail === 'string' ? data.detail : 'Request failed. Is the backend running?')

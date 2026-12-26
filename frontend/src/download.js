@@ -1,9 +1,10 @@
+import { API } from './config.js'
 import { supabase } from './supabase.js'
 
 export async function download(id, format, token) {
   const { data, error } = await supabase.from('resumes').select('role, content').eq('id', id).single()
   if (error) throw new Error('That resume no longer exists.')
-  const res = await fetch('/api/resume/export', {
+  const res = await fetch(`${API}/api/resume/export`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ content: data.content, format }),

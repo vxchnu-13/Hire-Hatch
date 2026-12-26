@@ -1,3 +1,4 @@
+import { API } from './config.js'
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase.js'
 
@@ -28,7 +29,7 @@ export default function Profile({ session }) {
     const body = new FormData()
     body.append('file', picked)
     try {
-      const res = await fetch('/api/resume/extract', { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}` }, body })
+      const res = await fetch(`${API}/api/resume/extract`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}` }, body })
       const data = await res.json()
       if (!res.ok) throw new Error(data.detail)
       setText(data.text)

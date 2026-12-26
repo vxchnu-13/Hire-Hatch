@@ -1,3 +1,4 @@
+import { API } from './config.js'
 import { useEffect, useRef, useState } from 'react'
 import Body, { MATCH, RESUME, plain } from './Card.jsx'
 import { download } from './download.js'
@@ -9,7 +10,7 @@ const isInterview = (chat, history) => chat?.title.startsWith(INTERVIEW) && !fin
 const Speech = window.SpeechRecognition || window.webkitSpeechRecognition
 
 async function api(path, token, options) {
-  const res = await fetch(path, { ...options, headers: { Authorization: `Bearer ${token}`, ...options.headers } })
+  const res = await fetch(API + path, { ...options, headers: { Authorization: `Bearer ${token}`, ...options.headers } })
   const data = await res.json().catch(() => null)
   if (!res.ok || !data) throw new Error(typeof data?.detail === 'string' ? data.detail : 'Request failed. Is the backend running, and is the message short enough?')
   return data
