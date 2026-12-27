@@ -21,7 +21,7 @@ function check({ data, error }) {
   return data
 }
 
-export default function Chat({ session, onLearn }) {
+export default function Chat({ session, view, onView, onLearn }) {
   const [chats, setChats] = useState([])
   const [current, setCurrent] = useState(null)
   const [messages, setMessages] = useState([])
@@ -31,7 +31,7 @@ export default function Chat({ session, onLearn }) {
   const [busy, setBusy] = useState(false)
   const [listening, setListening] = useState(false)
   const [error, setError] = useState('')
-  const [role, setRole] = useState(null) // null = interview form closed
+  const [role, setRole] = useState('')
   const [voice, setVoice] = useState(false)
   const [talking, setTalking] = useState(null)
   const [menu, setMenu] = useState(null) // { id, sure }
@@ -50,6 +50,13 @@ export default function Chat({ session, onLearn }) {
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'end' })
   }, [messages, busy])
+
+  // "Communication Test" in the menu opens the voice screen right away
+  useEffect(() => {
+    if (view !== 'Communication Test') return
+    setTalking({ title: 'Communication test' })
+    onView('Chat')
+  }, [view, onView])
 
   async function open(chat) {
     setCurrent(chat)
@@ -137,7 +144,8 @@ export default function Chat({ session, onLearn }) {
       setChats((list) => [chat, ...list])
       setCurrent(chat)
       setMessages([message])
-      setRole(null)
+      setRole('')
+      onView('Chat')
       await reply(chat, [message])
     } catch (err) {
       setError(err.message)
@@ -261,26 +269,38 @@ export default function Chat({ session, onLearn }) {
 
   return (
     <>
-      <aside className="flex max-h-40 shrink-0 flex-col gap-2 overflow-y-auto border-r border-tint bg-[#F6E0B8] p-2 text-sm md:max-h-none md:w-52">
-        <button className="shrink-0 rounded-full bg-coffee py-2 font-bold text-cream disabled:opacity-50" onClick={() => open(null)} disabled={busy}>+ New chat</button>
-        <button className="shrink-0 rounded-full border border-coffee py-1.5 font-bold" onClick={() => setRole(role === null ? '' : null)}>Mock interview</button>
-        {role !== null && (
-          <form className="flex shrink-0 gap-1" onSubmit={(e) => { e.preventDefault(); interview(role) }}>
-            <input className="min-w-0 flex-1 rounded-full border border-latte bg-paper px-3 py-1" placeholder="Role, e.g. ML Intern" aria-label="Interview role" value={role} maxLength={40} onChange={(e) => setRole(e.target.value)} />
-            <button className="rounded-full bg-coffee px-3 font-bold text-cream" disabled={busy}>Text</button>
-            <button type="button" className="rounded-full bg-coffee px-3 font-bold text-cream" disabled={busy} onClick={() => { if (role.trim().length > 1) { setTalking({ title: INTERVIEW + role.trim().slice(0, 40) }); setRole(null) } }}>Voice</button>
-          </form>
-        )}
-        <button className="shrink-0 rounded-full border border-coffee py-1.5 font-bold" onClick={() => setTalking({ title: 'Communication test' })} disabled={busy}>Communication test</button>
-        {note && <p role="status" className="shrink-0 text-xs">{note}</p>}
-        <input className="shrink-0 rounded-full border border-latte bg-paper px-3 py-2" placeholder="Search chats" aria-label="Search chats" value={search} onChange={(e) => setSearch(e.target.value)} />
+      {view === 'Mock Interview' && (
+        <main className="page flex-1 overflow-auto p-4">
+          <div className="mx-auto max-w-xl space-y-4">
+            <h1 className="font-serif text-2xl font-bold">Mock Interview</h1>
+            <form className="rise space-y-3 rounded-xl border border-latte bg-paper p-5" onSubmit={(e) => { e.preventDefault(); interview(role) }}>
+              <p>Which role are you practising for? Five questions, then a score.</p>
+              <input className="w-full rounded-full border border-latte bg-paper px-4 py-2" placeholder="Role, e.g. ML Intern" aria-label="Interview role" value={role} maxLength={40} onChange={(e) => setRole(e.target.value)} />
+              <div className="flex gap-2">
+                <button className="rounded-full bg-coffee px-5 py-2 font-bold text-cream disabled:opacity-50" disabled={busy || role.trim().length < 2}>Type answers</button>
+                <button type="button" className="rounded-full bg-coffee px-5 py-2 font-bold text-cream disabled:opacity-50" disabled={busy || role.trim().length < 2}
+                  onClick={() => { setTalking({ title: INTERVIEW + role.trim().slice(0, 40) }); setRole(''); onView('Chat') }}>Answer by voice</button>
+              </div>
+              {error && <p role="alert">{error}</p>}
+            </form>
+          </div>
+        </main>
+      )}
+
+      <aside className={view === 'History' ? 'page flex-1 overflow-auto p-4' : 'hidden'}>
+        <div className="mx-auto flex max-w-3xl flex-col gap-2">
+        <h1 className="font-serif text-2xl font-bold">History</h1>
+        {error && <p role="alert">{error}</p>}
+        {note && <p role="status" className="text-xs">{note}</p>}
+        <input className="rounded-full border border-latte bg-paper px-4 py-2" placeholder="Search chats" aria-label="Search chats" value={search} onChange={(e) => setSearch(e.target.value)} />
+        {!shown.length && <p>No chats yet.</p>}
         {[...days].map(([label, list]) => (
           <div key={label}>
             <p className="px-2 py-1 text-xs text-mocha">{label}</p>
             {list.map((c) => (
               <div key={c.id}>
-                <div className={`flex items-center rounded-lg ${current?.id === c.id ? 'bg-tint font-bold' : ''}`}>
-                  <button disabled={busy} onClick={() => open(c)} className="min-w-0 flex-1 truncate px-2 py-2 text-left">{c.title}</button>
+                <div className={`rise flex items-center rounded-lg border border-latte ${current?.id === c.id ? 'bg-tint font-bold' : 'bg-paper'}`}>
+                  <button disabled={busy} onClick={() => { open(c); onView('Chat') }} className="min-w-0 flex-1 truncate px-2 py-2 text-left">{c.title}</button>
                   <button className="px-2" aria-label={`Options for ${c.title}`} onClick={() => setMenu(menu?.id === c.id ? null : { id: c.id })}>⋯</button>
                 </div>
                 {menu?.id === c.id && (
@@ -293,12 +313,14 @@ export default function Chat({ session, onLearn }) {
             ))}
           </div>
         ))}
+        </div>
       </aside>
 
-      <section className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <section className={view === 'Chat' ? 'page flex min-h-0 min-w-0 flex-1 flex-col' : 'hidden'}>
         <header className="flex items-center justify-between gap-3 border-b border-tint px-4 py-3">
           <b className="truncate">{current?.title ?? 'New chat'}</b>
-          <label className="ml-auto shrink-0 text-sm"><input type="checkbox" checked={voice} onChange={(e) => { setVoice(e.target.checked); if (!e.target.checked) window.speechSynthesis?.cancel() }} /> Read aloud</label>
+          <button className={`${soft} ml-auto shrink-0`} onClick={() => open(null)} disabled={busy}>+ New chat</button>
+          <label className="shrink-0 text-sm"><input type="checkbox" checked={voice} onChange={(e) => { setVoice(e.target.checked); if (!e.target.checked) window.speechSynthesis?.cancel() }} /> Read aloud</label>
           <button className={`${soft} shrink-0`} onClick={exportChat} disabled={!messages.length}>Export chat</button>
         </header>
         <div className="flex-1 space-y-3 overflow-y-auto p-4 md:px-10" aria-live="polite">

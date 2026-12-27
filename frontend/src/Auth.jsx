@@ -1,3 +1,4 @@
+import Logo from './Logo.jsx'
 import { useState } from 'react'
 import './landing.css'
 import './auth.css'
@@ -45,7 +46,7 @@ export default function Auth({ mode, session }) {
   return (
     <div className="landing auth">
       <div className="stage">
-        <a className="logo" href="/">HireHatch</a>
+        <a className="logo brand" href="/"><Logo />HireHatch</a>
         <h1>{c.hero.map((l) => <span key={l}>{l} </span>)}</h1>
         <div className="papers" aria-hidden="true">
           {['a', 'b', 'c'].map((p) => (

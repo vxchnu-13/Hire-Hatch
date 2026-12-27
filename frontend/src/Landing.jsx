@@ -1,3 +1,4 @@
+import Logo from './Logo.jsx'
 import './landing.css'
 
 const resumes = [
@@ -18,7 +19,7 @@ export default function Landing() {
     <div className="landing">
       <div className="stage">
         <header>
-          <a className="logo" href="/">HireHatch</a>
+          <a className="logo brand" href="/"><Logo />HireHatch</a>
           <nav>
             <a href="/login">Already have an account? Sign in</a>
             <a className="pill signup" href="/signup">Sign up</a>

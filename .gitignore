@@ -7,3 +7,5 @@ dist/
 __pycache__/
 .pytest_cache/
 *.log
+# personal signature used on certificates
+backend/signature.png
