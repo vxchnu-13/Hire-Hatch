@@ -20,7 +20,7 @@ export default function Workspace({ session }) {
 
   return (
     <div className="flex h-dvh flex-col md:flex-row">
-      <nav className="flex gap-1 overflow-x-auto bg-coffee p-2 text-sm text-cream md:w-40 md:flex-col md:overflow-y-auto">
+      <nav className="flex gap-1 overflow-x-auto bg-coffee p-2 text-sm text-cream md:w-56 md:flex-col md:overflow-y-auto">
         <button className="flex shrink-0 items-center gap-2 px-2 py-2 text-left text-lg font-bold" onClick={() => setView('Chat')}><Logo />HireHatch</button>
         {items.map(([icon, name]) => (
           <button key={name} className={link(name)} onClick={() => { setSkill(''); setView(name) }}>
