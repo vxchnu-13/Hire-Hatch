@@ -70,10 +70,20 @@ export default function Auth({ mode, session }) {
           ))}
         </div>
       ))}
+      <div aria-hidden="true" className="decor">
+        <span className="blob one" /><span className="blob two" />
+        <p className="toast t1"><Icon name="Calendar" />Interview on Friday</p>
+        <p className="toast t2"><Icon name="Badges" />New badge earned</p>
+        <p className="toast t3"><Icon name="My Resumes" />Resume tailored</p>
+        <p className="toast t4"><Icon name="Communication Test" />Speaking practice</p>
+        <div className="stairs-deco"><i /><i /><i /><i /></div>
+      </div>
       <a className="logo brand" href="/"><Logo />HireHatch</a>
 
       <main className="auth-main">
-        <h1>{c.hero.join(' ')}</h1>
+        <h1 key={mode}>
+          {c.hero.map((line, i) => <span key={line} style={{ animationDelay: `${i * 0.15}s` }} className={i === c.hero.length - 1 ? 'accent' : ''}>{line} </span>)}
+        </h1>
         <form className="panel" onSubmit={submit}>
           {(mode === 'login' || mode === 'signup') && (
             <nav className="tabs">
