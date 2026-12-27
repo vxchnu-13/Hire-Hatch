@@ -27,3 +27,12 @@ def test_invented_values_are_dropped():
 def test_phone_with_leading_zero_is_hidden_from_ai():
     assert redact("call 09876543210") == "call [phone]"
     assert TestClient(app).post("/api/profile/parse").status_code == 401
+
+
+def test_list_answers_other_key_names_and_glued_words():
+    raw = json.dumps({"skills": ["Python", "SQL"], "Project": [], "projects": [{"name": "Shield", "points": ["Built a detection tool using Python."]}],
+                      "certificates": [{"name": "Detection tool"}]})
+    d = parse_details(raw, RESUME.replace("detection tool", "detectiontool"))
+    assert d["skills"] == "Python, SQL"
+    assert d["projects"][0]["points"] == "Built a detection tool using Python."
+    assert d["certifications"][0]["name"] == "Detection tool"

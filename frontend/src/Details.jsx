@@ -36,7 +36,8 @@ export default function Details({ session }) {
       const data = await res.json()
       if (!res.ok) throw new Error(data.detail)
       setD((now) => merge(now, data.details))
-      setMessage('Filled the empty fields. Check them, then click Save details.')
+      const count = (key) => data.details[key]?.length ?? 0
+      setMessage(`Found in your resume: ${count('projects')} projects, ${count('experience')} experience, ${count('certifications')} certifications. Check the fields, then click Save details.`)
     } catch (err) {
       setMessage(err instanceof SyntaxError || err instanceof TypeError ? 'Backend is not running. Start it on port 8000.' : err.message)
     }

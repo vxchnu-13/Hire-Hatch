@@ -29,10 +29,26 @@ def words(text: str) -> set[str]:
 
 def grounded(value, source: set[str], separator: str) -> str:
     """Keep only the parts whose every word is in the resume, so the AI cannot invent anything."""
+    if isinstance(value, list):  # the AI sometimes answers with a list instead of one string
+        value = "\n".join(str(v) for v in value if isinstance(v, (str, int, float)))
+        separator = separator if separator != r"(?<=[.!?])\s+" else r"\n"
+    elif isinstance(value, (int, float)):
+        value = str(value)
     if not isinstance(value, str):
         return ""
+    joined = "".join(sorted(source, key=len, reverse=True))
+
+    def written(part: str) -> bool:
+        # PDF text often glues or splits words, so a word may also be a piece of the source words
+        return bool(words(part)) and all(w in source or (len(w) > 3 and w in joined) for w in words(part))
+
     parts = (p.strip(" -*•\t") for p in re.split(separator, value))
-    return ("\n" if separator == r"\n" else ", ").join(p for p in parts if words(p) and words(p) <= source)
+    return ("\n" if separator == r"\n" else ", ").join(p for p in parts if written(p))
+
+
+# other names the AI may use for our sections
+ALIASES = {"experience": ("internships", "work_experience", "experiences"), "certifications": ("certificates", "certification"),
+           "projects": ("project",), "education": ("educations",)}
 
 
 def contacts(text: str) -> dict:
@@ -52,6 +68,9 @@ def contacts(text: str) -> dict:
 
 def parse_details(raw: str, resume: str) -> dict:
     data = json.loads(re.search(r"\{.*\}", raw, re.S).group())
+    data = {str(k).strip().lower().replace(" ", "_"): v for k, v in data.items()}
+    for key, names in ALIASES.items():
+        data[key] = data.get(key) or next((data[n] for n in names if data.get(n)), [])
     source = words(resume)
     out = contacts(resume)
     out["summary"] = grounded(data.get("summary"), source, r"(?<=[.!?])\s+").replace(", ", " ")
@@ -71,6 +90,8 @@ def parse(user=Depends(current_user), authorization: str = Header(default="")):
         raise HTTPException(400, "Upload your resume below and click Save to profile first.")
     raw = chat.ask_gemini(PROMPT, [chat.Message(role="user", content=chat.redact(resume)[:20000])])
     try:
-        return {"details": parse_details(raw, resume)}
+        details = parse_details(raw, resume)
+        print("profile parse:", {k: len(details[k]) for k in LISTS}, "resume characters:", len(resume))
+        return {"details": details, "read": len(resume)}
     except (AttributeError, TypeError, ValueError):
         raise HTTPException(502, "Gemini gave an unreadable answer. Try again.")
