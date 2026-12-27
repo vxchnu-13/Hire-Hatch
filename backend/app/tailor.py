@@ -67,7 +67,7 @@ def to_docx(text: str) -> bytes:
     for i, line in enumerate(text.splitlines()):
         if i == 0:
             doc.add_heading(line, 0)
-        elif line.isupper():
+        elif line.isupper() and "," not in line:
             doc.add_heading(line, 2)
         else:
             doc.add_paragraph(line)
@@ -83,7 +83,7 @@ def to_pdf(text: str) -> bytes:
     pdf.add_page()
     for i, line in enumerate(text.splitlines()):
         line = line.translate(table).encode("latin-1", "replace").decode("latin-1")
-        big = i == 0 or line.isupper()
+        big = i == 0 or (line.isupper() and "," not in line)
         pdf.set_font("Helvetica", "B" if big else "", 18 if i == 0 else 12 if big else 10.5)
         if big and i:
             pdf.ln(3)

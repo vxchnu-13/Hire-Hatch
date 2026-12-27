@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { basics, clean, lists, missing } from './profile.js'
+import { API } from './config.js'
+import { basics, clean, lists, merge, missing } from './profile.js'
 import { supabase } from './supabase.js'
 
 const box = 'mt-1 w-full rounded-lg border border-latte bg-paper px-3 py-2 font-normal'
@@ -27,6 +28,21 @@ export default function Details({ session }) {
   const set = (key, value) => { setMessage(''); setD((now) => ({ ...now, [key]: value })) }
   const setRow = (key, i, field, value) => set(key, d[key].map((row, n) => (n === i ? { ...row, [field]: value } : row)))
 
+  async function fill() {
+    setBusy(true)
+    setMessage('Reading your resume…')
+    try {
+      const res = await fetch(`${API}/api/profile/parse`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}` } })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.detail)
+      setD((now) => merge(now, data.details))
+      setMessage('Filled the empty fields. Check them, then click Save details.')
+    } catch (err) {
+      setMessage(err instanceof SyntaxError || err instanceof TypeError ? 'Backend is not running. Start it on port 8000.' : err.message)
+    }
+    setBusy(false)
+  }
+
   async function save(e) {
     e.preventDefault()
     setBusy(true)
@@ -47,6 +63,8 @@ export default function Details({ session }) {
         <h2 className="font-serif text-xl font-bold">Profile {Math.round((done / left.total) * 100)}% complete</h2>
         <progress className="mt-2 h-3 w-full accent-coffee" max={left.total} value={done} aria-label="Profile completeness" />
         {ready && left.names.length > 0 && <p className="mt-1 text-sm">Still needed: {left.names.join(', ')}</p>}
+        <button type="button" className="mt-3 rounded-full bg-tint px-5 py-2 font-bold disabled:opacity-50" disabled={!ready || busy} onClick={fill}>Fill from my resume</button>
+        {message && <p className="mt-2 text-sm" role="status">{message}</p>}
       </section>
 
       <fieldset disabled={!ready || busy} className="space-y-4">
@@ -90,7 +108,7 @@ export default function Details({ session }) {
 
         <div className="flex flex-wrap items-center gap-3">
           <button className="rounded-full bg-coffee px-6 py-2 font-bold text-cream disabled:opacity-50">Save details</button>
-          {message && <p role="status">{message}</p>}
+          {message && <p>{message}</p>}
         </div>
       </fieldset>
       {!ready && message && <p role="alert">{message}</p>}

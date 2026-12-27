@@ -38,3 +38,9 @@ export function missing(name, details) {
   for (const [key, title, , required] of lists) if (required) need.push([title, d[key].length ? 'yes' : ''])
   return { total: need.length, names: need.filter(([, v]) => !v).map(([label]) => label) }
 }
+
+// Fill only what is still empty; what the user typed always wins.
+export function merge(current, found) {
+  const now = clean(current), next = clean(found)
+  return Object.fromEntries(Object.entries(now).map(([key, value]) => [key, value.length ? value : next[key]]))
+}

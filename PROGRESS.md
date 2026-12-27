@@ -81,6 +81,10 @@
   no AI), saved to My Resumes, PDF/Word. Tested: pytest (18 passed), node tests (7 passed), browser with FAKE
   services. Not yet tried on the real project.
 
+- Profile "Fill from my resume" (POST /api/profile/parse): Gemini copies resume facts into empty fields; values
+  not found in the resume are dropped; contacts are read locally. Fixed: phones starting with 0 were not redacted.
+  Tested: pytest (20 passed), node tests (8 passed), browser with FAKE services. Not yet tried with real Gemini.
+
 ## Decisions
 - Stack: React, Vite, Tailwind 4, FastAPI, Supabase, Gemini, sentence-transformers.
 - sentence-transformers gets installed at Step 6 (heavy, not needed before).

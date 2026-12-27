@@ -31,7 +31,7 @@ class ChatRequest(BaseModel):
 def redact(text: str) -> str:
     """Keep email addresses and phone numbers away from the AI provider."""
     text = re.sub(r"[\w.+-]+@[\w-]+\.[\w.-]+", "[email]", text)
-    return re.sub(r"(?<![\w+])(?:\+\d{1,3}[\s-]?)?\d{5}[\s-]?\d{5}(?!\w)", "[phone]", text)
+    return re.sub(r"(?<![\w+])(?:\+\d{1,3}[\s-]?|0)?\d{5}[\s-]?\d{5}(?!\w)", "[phone]", text)
 
 
 def load_profile(user_id: str, authorization: str) -> dict:

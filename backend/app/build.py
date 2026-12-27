@@ -36,7 +36,7 @@ def build_resume(name: str, d: dict) -> str:
             out.extend(["", title, *lines])
 
     section("SUMMARY", [clean(d.get("summary"))])
-    section("SKILLS", [f"Skills: {clean(d.get('skills'))}" if clean(d.get("skills")) else ""])
+    section("SKILLS", [", ".join(x for x in (clean(s) for s in str(d.get("skills") or "").split(",")) if x)])
     section("EDUCATION", [x for r in rows("education") for x in (
         joined(r, ("degree", "years")), joined(r, ("school",)) + (f" | Score: {clean(r.get('score'))}" if clean(r.get("score")) else ""))])
     section("EXPERIENCE", [x for r in rows("experience") for x in (joined(r, ("title", "company", "years")), *points(r.get("points")))])
@@ -44,7 +44,7 @@ def build_resume(name: str, d: dict) -> str:
         joined(r, ("name",)), f"Tools: {clean(r.get('tools'))}" if clean(r.get("tools")) else "",
         *points(r.get("points")), f"Link: {clean(r.get('link'))}" if clean(r.get("link")) else "")])
     section("CERTIFICATIONS", [f"- {joined(r, ('name', 'issuer', 'year'), ', ')}" for r in rows("certifications")])
-    section("LANGUAGES", [f"Languages: {clean(d.get('languages'))}" if clean(d.get("languages")) else ""])
+    section("LANGUAGES", [clean(d.get("languages"))])
     return "\n".join(out)
 
 

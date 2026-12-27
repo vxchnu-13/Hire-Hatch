@@ -12,7 +12,7 @@ DETAILS = {"phone": "9876543210", "email": "a@b.com", "city": "Chennai", "skills
 def test_resume_uses_only_profile_values():
     text = build_resume("Asha K", DETAILS)
     assert text.splitlines()[:2] == ["Asha K", "Chennai | 9876543210 | a@b.com"]
-    assert "Skills: SQL, AWS" in text and "- Built it\n- Tested it" in text
+    assert "SKILLS\nSQL, AWS" in text and "- Built it\n- Tested it" in text
     assert "EXPERIENCE" not in text and "SUMMARY" not in text
     assert to_pdf(text).startswith(b"%PDF") and to_docx(text).startswith(b"PK")
 

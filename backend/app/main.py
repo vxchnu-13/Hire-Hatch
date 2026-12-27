@@ -12,6 +12,7 @@ from app.followup import router as followup_router
 from app.interview import router as interview_router
 from app.learn import router as learn_router
 from app.match import router as match_router
+from app.parse import router as parse_router
 from app.resume import router as resume_router
 from app.tailor import router as tailor_router
 
@@ -32,6 +33,7 @@ app.include_router(interview_router)
 app.include_router(learn_router)
 app.include_router(tailor_router)
 app.include_router(match_router)
+app.include_router(parse_router)
 app.include_router(chat_router)
 
 
