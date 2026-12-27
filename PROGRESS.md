@@ -71,6 +71,8 @@
   with VITE_GOOGLE_LOGIN=1 (needs the Google provider in Supabase; not tested).
   Tested: vite build, browser flow with FAKE Supabase, phone width. Not yet tried with real login.
 
+- Front page restyled to match the login page (user request). Tested: vite build, desktop and phone in a browser.
+
 ## Decisions
 - Stack: React, Vite, Tailwind 4, FastAPI, Supabase, Gemini, sentence-transformers.
 - sentence-transformers gets installed at Step 6 (heavy, not needed before).

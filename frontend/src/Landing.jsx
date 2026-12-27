@@ -1,54 +1,47 @@
-import Logo from './Logo.jsx'
+import './auth.css'
 import './landing.css'
-
-const resumes = [
-  { id: 'data', title: 'Data Analyst resume', lines: [80, 76, 72, 70, 66] },
-  { id: 'ml', title: 'ML Intern resume', lines: [88, 66, 80, 0, 66] },
-  { id: 'ai', title: 'AI Intern resume', lines: [88, 68, 83, 54, 73] },
-]
+import AuthArt from './AuthArt.jsx'
+import Icon from './Icon.jsx'
+import Logo from './Logo.jsx'
 
 const steps = [
-  ['Learn', 'Turn gaps into skills'],
-  ['Apply', 'Go in role-ready'],
-  ['Interview', 'Rehearse before the day'],
-  ['Hired', 'Reach the top step'],
+  ['Learn', 'Turn gaps into skills', 'My Learnings'],
+  ['Apply', 'Go in role-ready', 'Job Tracker'],
+  ['Interview', 'Rehearse before the day', 'Mock Interview'],
+  ['Hired', 'Reach the top step', 'Badges'],
 ]
 
 export default function Landing() {
   return (
-    <div className="landing">
-      <div className="stage">
-        <header>
-          <a className="logo brand" href="/"><Logo />HireHatch</a>
-          <nav>
-            <a href="/login">Already have an account? Sign in</a>
-            <a className="pill signup" href="/signup">Sign up</a>
-          </nav>
-        </header>
+    <div className="auth landing">
+      <div className="frame">
+        <main className="intro">
+          <header>
+            <a className="logo brand" href="/"><Logo />HireHatch</a>
+            <nav>
+              <a href="/login">Sign in</a>
+              <a className="pill solid" href="/signup">Sign up</a>
+            </nav>
+          </header>
 
-        <main>
           <div className="hero">
-            <h1>Every skill gap{' '}<br />is just one more{' '}<br />step.</h1>
+            <h1>Every skill gap <br />is just <span>one more step.</span></h1>
             <p>“Climb one skill at a time.”</p>
-            <a className="pill cta" href="/signup">Find my next step</a>
+            <a className="pill solid cta" href="/signup">Find my next step</a>
           </div>
 
-          <div className="cards" aria-hidden="true">
-            {resumes.map((r) => (
-              <div key={r.id} className={`card ${r.id}`}>
-                <b>{r.title}</b>
-                {r.lines.map((w, i) => <i key={i} style={{ width: `${w}%`, opacity: w ? 1 : 0 }} />)}
-              </div>
+          <ol className="stairs">
+            {steps.map(([title, text, icon]) => (
+              <li key={title}><Icon name={icon} size={22} /><b>{title}</b><span>{text}</span></li>
             ))}
-            <div className="badge">Interview on Friday</div>
-          </div>
+          </ol>
         </main>
 
-        <ol className="stairs">
-          {steps.map(([title, text]) => (
-            <li key={title}><b>{title}</b><span>{text}</span></li>
-          ))}
-        </ol>
+        <div className="art-side">
+          <AuthArt />
+          <p className="note one" aria-hidden="true"><Icon name="Calendar" />Interview on Friday</p>
+          <p className="note two" aria-hidden="true"><Icon name="My Resumes" />AI Intern resume ready</p>
+        </div>
       </div>
     </div>
   )
