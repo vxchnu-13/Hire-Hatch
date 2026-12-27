@@ -1,6 +1,6 @@
 import Logo from './Logo.jsx'
+import Chick from './Chick.jsx'
 import { useState } from 'react'
-import './landing.css'
 import './auth.css'
 import { supabase } from './supabase.js'
 
@@ -15,6 +15,18 @@ export default function Auth({ mode, session }) {
   const c = copy[mode]
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  const [focus, setFocus] = useState('')
+  const [show, setShow] = useState(false)
+  const [filled, setFilled] = useState({ progress: 0, look: 0 })
+
+  // how close the form is to valid, for the mascot
+  function track(e) {
+    const inputs = [...e.currentTarget.querySelectorAll('input')]
+    setFilled({
+      progress: inputs.filter((i) => i.value && i.checkValidity()).length / inputs.length,
+      look: e.target.name === 'password' ? 0 : e.target.value.length,
+    })
+  }
 
   async function submit(e) {
     e.preventDefault()
@@ -44,44 +56,49 @@ export default function Auth({ mode, session }) {
   const expired = mode === 'reset' && !session
 
   return (
-    <div className="landing auth">
-      <div className="stage">
+    <div className="auth">
+      <aside className="auth-side">
+        {[[12, 90, 0], [30, 40, 5], [55, 130, 2], [74, 60, 8], [88, 100, 4]].map(([left, size, delay]) => (
+          <span key={left} aria-hidden="true" className="bubble" style={{ left: `${left}%`, width: size, height: size, animationDelay: `${delay}s` }} />
+        ))}
         <a className="logo brand" href="/"><Logo />HireHatch</a>
+        <Chick look={focus === 'email' || focus === 'name' ? filled.look + 1 : 0} hiding={focus === 'password' && !show} progress={filled.progress} />
         <h1>{c.hero.map((l) => <span key={l}>{l} </span>)}</h1>
-        <div className="papers" aria-hidden="true">
-          {['a', 'b', 'c'].map((p) => (
-            <div key={p} className={p}>{[62, 98, 78, 94, 58, 82].map((w, i) => <i key={i} style={{ width: `${w}%` }} />)}</div>
-          ))}
-        </div>
+      </aside>
 
-        <form className="panel" onSubmit={submit}>
+      <main className="auth-main">
+        <form className="panel" onSubmit={submit} onInput={track} onFocus={(e) => setFocus(e.target.name ?? '')} onBlur={() => setFocus('')}>
+          {(mode === 'login' || mode === 'signup') && (
+            <nav className="tabs">
+              <a href="/login" aria-current={mode === 'login' ? 'page' : undefined}>Log in</a>
+              <a href="/signup" aria-current={mode === 'signup' ? 'page' : undefined}>Sign up</a>
+            </nav>
+          )}
           <h2>{c.title}</h2>
           <p>{c.sub}</p>
           {expired ? (
             <p role="alert">This reset link is invalid or expired. <a href="/forgot"><b>Get a new one</b></a></p>
           ) : (
             <>
-              {mode === 'signup' && <label>Name<input name="name" required placeholder="Your name" autoComplete="name" /></label>}
-              {mode !== 'reset' && <label>Email<input name="email" type="email" required placeholder="you@example.com" autoComplete="email" /></label>}
+              {mode === 'signup' && <label><input name="name" required placeholder=" " autoComplete="name" /><span>Name</span></label>}
+              {mode !== 'reset' && <label><input name="email" type="email" required placeholder=" " autoComplete="email" /><span>Email</span></label>}
               {mode !== 'forgot' && (
-                <label>Password
-                  <input name="password" type="password" required placeholder="Enter your password"
+                <label>
+                  <input name="password" type={show ? 'text' : 'password'} required placeholder=" "
                     minLength={mode === 'login' ? undefined : 8}
                     autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
+                  <span>Password</span>
+                  <button type="button" className="peek" aria-pressed={show} onClick={() => setShow(!show)}>{show ? 'Hide' : 'Show'}</button>
                 </label>
               )}
               {mode === 'login' && <a className="forgot" href="/forgot">Forgot password?</a>}
-              <button className="pill" disabled={busy}>{busy ? 'Please wait…' : c.button}</button>
+              <button className="submit" disabled={busy}>{busy ? 'Please wait…' : c.button}</button>
             </>
           )}
           {message && <p role="status">{message}</p>}
-          <div className="switch">
-            {mode === 'login' && <>New here? <a href="/signup">Sign up</a></>}
-            {mode === 'signup' && <>Have an account? <a href="/login">Log in</a></>}
-            {(mode === 'forgot' || mode === 'reset') && <a href="/login">Back to log in</a>}
-          </div>
+          {(mode === 'forgot' || mode === 'reset') && <div className="switch"><a href="/login">Back to log in</a></div>}
         </form>
-      </div>
+      </main>
     </div>
   )
 }

@@ -67,6 +67,9 @@
 - Interface redesign (user request): grouped sidebar with icons, step-card home screen, card and header styling.
   Tested: vite build, browser clicks with FAKE Supabase, phone width. Not yet tried on the real project.
 
+- Login/signup redesign (user request): split screen, hatching chick mascot, floating labels, show password.
+  Tested: vite build, browser flow with FAKE Supabase, phone width. Not yet tried with real login.
+
 ## Decisions
 - Stack: React, Vite, Tailwind 4, FastAPI, Supabase, Gemini, sentence-transformers.
 - sentence-transformers gets installed at Step 6 (heavy, not needed before).
