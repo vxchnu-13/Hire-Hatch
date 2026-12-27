@@ -67,7 +67,7 @@
 - Interface redesign (user request): grouped sidebar with icons, step-card home screen, card and header styling.
   Tested: vite build, browser clicks with FAKE Supabase, phone width. Not yet tried on the real project.
 
-- Login/signup redesign (user request): split screen, hatching chick mascot, floating labels, show password.
+- Login/signup redesign (user request): second version: dark full screen, glass card that tilts, orbiting icons, show password.
   Tested: vite build, browser flow with FAKE Supabase, phone width. Not yet tried with real login.
 
 ## Decisions

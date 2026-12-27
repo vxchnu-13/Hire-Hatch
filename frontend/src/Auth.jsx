@@ -1,5 +1,5 @@
 import Logo from './Logo.jsx'
-import Chick from './Chick.jsx'
+import Icon from './Icon.jsx'
 import { useState } from 'react'
 import './auth.css'
 import { supabase } from './supabase.js'
@@ -11,21 +11,25 @@ const copy = {
   reset: { title: 'New password', sub: 'Use at least 8 characters.', button: 'Save password', hero: ['Almost there.', 'Choose a new', 'password.'] },
 }
 
+const orbits = [
+  ['My Resumes', 'Mock Interview', 'My Learnings'],
+  ['Job Tracker', 'My Certificates', 'Communication Test', 'Calendar'],
+]
+
 export default function Auth({ mode, session }) {
   const c = copy[mode]
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
-  const [focus, setFocus] = useState('')
   const [show, setShow] = useState(false)
-  const [filled, setFilled] = useState({ progress: 0, look: 0 })
 
-  // how close the form is to valid, for the mascot
-  function track(e) {
-    const inputs = [...e.currentTarget.querySelectorAll('input')]
-    setFilled({
-      progress: inputs.filter((i) => i.value && i.checkValidity()).length / inputs.length,
-      look: e.target.name === 'password' ? 0 : e.target.value.length,
-    })
+  // the card tilts towards the cursor and a light follows it
+  function move(e) {
+    const el = e.currentTarget
+    const x = e.clientX / window.innerWidth, y = e.clientY / window.innerHeight
+    el.style.setProperty('--x', `${x * 100}%`)
+    el.style.setProperty('--y', `${y * 100}%`)
+    el.style.setProperty('--tx', `${(x - 0.5) * 8}deg`)
+    el.style.setProperty('--ty', `${(0.5 - y) * 8}deg`)
   }
 
   async function submit(e) {
@@ -56,18 +60,21 @@ export default function Auth({ mode, session }) {
   const expired = mode === 'reset' && !session
 
   return (
-    <div className="auth">
-      <aside className="auth-side">
-        {[[12, 90, 0], [30, 40, 5], [55, 130, 2], [74, 60, 8], [88, 100, 4]].map(([left, size, delay]) => (
-          <span key={left} aria-hidden="true" className="bubble" style={{ left: `${left}%`, width: size, height: size, animationDelay: `${delay}s` }} />
-        ))}
-        <a className="logo brand" href="/"><Logo />HireHatch</a>
-        <Chick look={focus === 'email' || focus === 'name' ? filled.look + 1 : 0} hiding={focus === 'password' && !show} progress={filled.progress} />
-        <h1>{c.hero.map((l) => <span key={l}>{l} </span>)}</h1>
-      </aside>
+    <div className="auth" onPointerMove={move}>
+      {orbits.map((names, ring) => (
+        <div key={ring} aria-hidden="true" className={`orbit o${ring + 1}`}>
+          {names.map((name, i) => (
+            <span key={name} style={{ rotate: `${(360 / names.length) * i}deg` }}>
+              <i style={{ rotate: `${-(360 / names.length) * i}deg` }}><b><Icon name={name} size={22} /></b></i>
+            </span>
+          ))}
+        </div>
+      ))}
+      <a className="logo brand" href="/"><Logo />HireHatch</a>
 
       <main className="auth-main">
-        <form className="panel" onSubmit={submit} onInput={track} onFocus={(e) => setFocus(e.target.name ?? '')} onBlur={() => setFocus('')}>
+        <h1>{c.hero.join(' ')}</h1>
+        <form className="panel" onSubmit={submit}>
           {(mode === 'login' || mode === 'signup') && (
             <nav className="tabs">
               <a href="/login" aria-current={mode === 'login' ? 'page' : undefined}>Log in</a>
@@ -80,14 +87,14 @@ export default function Auth({ mode, session }) {
             <p role="alert">This reset link is invalid or expired. <a href="/forgot"><b>Get a new one</b></a></p>
           ) : (
             <>
-              {mode === 'signup' && <label><input name="name" required placeholder=" " autoComplete="name" /><span>Name</span></label>}
-              {mode !== 'reset' && <label><input name="email" type="email" required placeholder=" " autoComplete="email" /><span>Email</span></label>}
+              {mode === 'signup' && <label><input name="name" required placeholder=" " autoComplete="name" /><span>Name</span><em /></label>}
+              {mode !== 'reset' && <label><input name="email" type="email" required placeholder=" " autoComplete="email" /><span>Email</span><em /></label>}
               {mode !== 'forgot' && (
                 <label>
                   <input name="password" type={show ? 'text' : 'password'} required placeholder=" "
                     minLength={mode === 'login' ? undefined : 8}
                     autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
-                  <span>Password</span>
+                  <span>Password</span><em />
                   <button type="button" className="peek" aria-pressed={show} onClick={() => setShow(!show)}>{show ? 'Hide' : 'Show'}</button>
                 </label>
               )}
