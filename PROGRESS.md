@@ -64,6 +64,9 @@
   (backend/signature.png, not in git), Mock Interview, Communication Test and History in the main menu.
   Tested: pytest (15 passed), vite build, browser clicks with FAKE Supabase. Not yet tried on the real project.
 
+- Interface redesign (user request): grouped sidebar with icons, step-card home screen, card and header styling.
+  Tested: vite build, browser clicks with FAKE Supabase, phone width. Not yet tried on the real project.
+
 ## Decisions
 - Stack: React, Vite, Tailwind 4, FastAPI, Supabase, Gemini, sentence-transformers.
 - sentence-transformers gets installed at Step 6 (heavy, not needed before).

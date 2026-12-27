@@ -2,6 +2,7 @@ import { API } from './config.js'
 import { useEffect, useRef, useState } from 'react'
 import Body, { MATCH, RESUME, plain } from './Card.jsx'
 import { download } from './download.js'
+import Home from './Home.jsx'
 import Voice, { finished } from './Voice.jsx'
 import { supabase } from './supabase.js'
 
@@ -324,7 +325,7 @@ export default function Chat({ session, view, onView, onLearn }) {
           <button className={`${soft} shrink-0`} onClick={exportChat} disabled={!messages.length}>Export chat</button>
         </header>
         <div className="flex-1 space-y-3 overflow-y-auto p-4 md:px-10" aria-live="polite">
-          {!messages.length && !busy && <p className="pt-10 text-center">Drop a job post or ask me anything.</p>}
+          {!messages.length && !busy && <Home name={session.user.user_metadata?.full_name?.split(' ')[0]} onView={onView} />}
           {messages.map((m, i) => (
             <div key={i} className={`w-fit max-w-[85%] whitespace-pre-wrap break-words rounded-xl px-4 py-3 text-sm ${m.role === 'user' ? 'ml-auto bg-coffee text-cream' : 'border border-tint bg-paper'}`}>
               <Body onInterview={(m) => interview(m.role, m.jd)} onLearn={onLearn} content={m.content} busy={busy} onTailor={tailor} onDownload={(id, f) => download(id, f, session.access_token).catch((e) => setError(e.message))} />
