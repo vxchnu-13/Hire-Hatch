@@ -77,6 +77,10 @@
   chat sees it without phone, email or links. Tested: pytest (16 passed), node tests (5 passed), SQL on local
   Postgres, browser with FAKE Supabase. Not yet tried on the real project.
 
+- Feature 2, "create my resume" in chat: built on the server from the structured profile (POST /api/resume/build,
+  no AI), saved to My Resumes, PDF/Word. Tested: pytest (18 passed), node tests (7 passed), browser with FAKE
+  services. Not yet tried on the real project.
+
 ## Decisions
 - Stack: React, Vite, Tailwind 4, FastAPI, Supabase, Gemini, sentence-transformers.
 - sentence-transformers gets installed at Step 6 (heavy, not needed before).
@@ -86,6 +90,6 @@
 
 ## Next step
 Feature list requested 2026-12-27 (one at a time; deploy after testing). Order proposed, waiting for "ok":
-1. Structured profile (built, waiting for "ok")  2. ATS resume from chat (PDF/Word)  3. Tailored resume hallucination check
+1. Structured profile (done)  2. ATS resume from chat (built, waiting for "ok")  3. Tailored resume hallucination check
 4. Evaluation (match threshold, scores)  5. Prompt injection tests  6. Caching and model fallback
 7. Skill gap to course, adaptive mock interview  8. RAG with pgvector + evaluation  9. Deploy

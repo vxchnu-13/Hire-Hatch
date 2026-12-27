@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.build import router as build_router
 from app.chat import router as chat_router
 from app.communication import router as communication_router
 from app.followup import router as followup_router
@@ -23,6 +24,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(build_router)
 app.include_router(resume_router)
 app.include_router(communication_router)
 app.include_router(followup_router)

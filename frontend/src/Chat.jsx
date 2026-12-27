@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import Body, { MATCH, RESUME, plain } from './Card.jsx'
 import { download } from './download.js'
 import Home from './Home.jsx'
+import { wantsResume } from './intent.js'
 import Voice, { finished } from './Voice.jsx'
 import { supabase } from './supabase.js'
 
@@ -133,6 +134,20 @@ export default function Chat({ session, view, onView, onLearn }) {
     setBusy(false)
   }
 
+  // built from the saved profile on the server; contact details never pass through the AI
+  async function buildResume(chat) {
+    try {
+      const data = await api('/api/resume/build', session.access_token, { method: 'POST', headers: {} })
+      const saved = check(await supabase.from('resumes').insert({ role: data.role, content: data.content }).select('id').single())
+      const answer = { role: 'assistant', content: RESUME + JSON.stringify({ id: saved.id, role: data.role }) }
+      check(await supabase.from('messages').insert({ chat_id: chat.id, ...answer }))
+      setMessages((list) => [...list, answer])
+    } catch (e) {
+      setError(e.message)
+    }
+    setBusy(false)
+  }
+
   async function interview(name, jd) {
     const target = name.trim().slice(0, 40)
     if (busy || target.length < 2) return
@@ -177,7 +192,7 @@ export default function Chat({ session, view, onView, onLearn }) {
       setMessages(history)
       setDraft('')
       setAttached(null)
-      await (matching ? match(chat, history, jd) : reply(chat, history))
+      await (matching ? match(chat, history, jd) : !attached && wantsResume(typed) ? buildResume(chat) : reply(chat, history))
     } catch (err) {
       setError(err.message)
       setBusy(false)
