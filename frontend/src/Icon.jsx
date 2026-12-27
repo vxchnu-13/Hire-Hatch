@@ -1,4 +1,6 @@
 const paths = {
+  Show: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  Hide: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM4 4l16 16',
   'Mock Interview': 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
   'Communication Test': 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',
   'My Resumes': 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',

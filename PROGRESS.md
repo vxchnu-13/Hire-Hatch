@@ -67,7 +67,8 @@
 - Interface redesign (user request): grouped sidebar with icons, step-card home screen, card and header styling.
   Tested: vite build, browser clicks with FAKE Supabase, phone width. Not yet tried on the real project.
 
-- Login/signup redesign (user request): second version: cream and coffee full screen, glass card that tilts, orbiting icons, show password.
+- Login/signup redesign (user request): final version: two panels (own glossy artwork + form), cream and coffee. Google button appears only
+  with VITE_GOOGLE_LOGIN=1 (needs the Google provider in Supabase; not tested).
   Tested: vite build, browser flow with FAKE Supabase, phone width. Not yet tried with real login.
 
 ## Decisions
@@ -78,6 +79,7 @@
 - After each step: test, update this file, commit, push, wait for "ok".
 
 ## Next step
-User adds VITE_GOOGLE_CLIENT_ID and tries 10B with real Gmail; tries 9B with a real mic.
-Fixed: communication test opens without an AI wait; listening retries on silence; stricter interview suggestion.
-Then Step 11: metrics tests, README, deploy. (A public deploy using gmail.readonly needs Google verification.)
+Feature list requested 2026-12-27 (one at a time; deploy after testing). Order proposed, waiting for "ok":
+1. Structured profile  2. ATS resume from chat (PDF/Word)  3. Tailored resume hallucination check
+4. Evaluation (match threshold, scores)  5. Prompt injection tests  6. Caching and model fallback
+7. Skill gap to course, adaptive mock interview  8. RAG with pgvector + evaluation  9. Deploy
