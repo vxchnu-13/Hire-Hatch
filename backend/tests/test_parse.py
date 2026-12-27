@@ -36,3 +36,8 @@ def test_list_answers_other_key_names_and_glued_words():
     assert d["skills"] == "Python, SQL"
     assert d["projects"][0]["points"] == "Built a detection tool using Python."
     assert d["certifications"][0]["name"] == "Detection tool"
+
+
+def test_summary_keeps_its_commas():
+    d = parse_details(json.dumps({"summary": "Python, SQL. Built a tool."}), RESUME + " Built a tool.")
+    assert d["summary"] == "Python, SQL. Built a tool."

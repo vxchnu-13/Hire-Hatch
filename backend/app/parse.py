@@ -43,7 +43,8 @@ def grounded(value, source: set[str], separator: str) -> str:
         return bool(words(part)) and all(w in source or (len(w) > 3 and w in joined) for w in words(part))
 
     parts = (p.strip(" -*•\t") for p in re.split(separator, value))
-    return ("\n" if separator == r"\n" else ", ").join(p for p in parts if written(p))
+    glue = "\n" if separator == r"\n" else " " if separator.startswith("(?<=") else ", "
+    return glue.join(p for p in parts if written(p))
 
 
 # other names the AI may use for our sections
@@ -73,7 +74,7 @@ def parse_details(raw: str, resume: str) -> dict:
         data[key] = data.get(key) or next((data[n] for n in names if data.get(n)), [])
     source = words(resume)
     out = contacts(resume)
-    out["summary"] = grounded(data.get("summary"), source, r"(?<=[.!?])\s+").replace(", ", " ")
+    out["summary"] = grounded(data.get("summary"), source, r"(?<=[.!?])\s+")
     out["skills"] = grounded(data.get("skills"), source, r"[,\n]")
     out["languages"] = grounded(data.get("languages"), source, r"[,\n]")
     for key, fields in LISTS.items():
