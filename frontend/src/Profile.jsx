@@ -1,5 +1,6 @@
 import { API } from './config.js'
 import { useEffect, useState } from 'react'
+import Details from './Details.jsx'
 import { supabase } from './supabase.js'
 
 export default function Profile({ session }) {
@@ -66,9 +67,11 @@ export default function Profile({ session }) {
 
   return (
     <div className="flex-1 overflow-auto">
-      <main className="mx-auto max-w-3xl p-4">
+      <main className="mx-auto max-w-3xl space-y-4 p-4">
+        <h1 className="font-serif text-2xl font-bold">Profile</h1>
+        <Details session={session} />
         <section className="rounded-xl border border-latte bg-paper p-6">
-          <h1 className="font-serif text-2xl font-bold">Profile</h1>
+          <h2 className="font-serif text-xl font-bold">Resume file</h2>
           <p className="mt-1">Upload your resume as PDF or DOCX (up to 5 MB).</p>
           <label className="mt-4 inline-block cursor-pointer rounded-full bg-tint px-5 py-2 font-bold focus-within:outline-2">
             Choose resume

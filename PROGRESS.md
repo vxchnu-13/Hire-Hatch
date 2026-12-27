@@ -73,6 +73,10 @@
 
 - Front page restyled to match the login page (user request). Tested: vite build, desktop and phone in a browser.
 
+- Feature 1, structured profile (supabase/007_profile.sql, profiles.details jsonb): form with completeness bar;
+  chat sees it without phone, email or links. Tested: pytest (16 passed), node tests (5 passed), SQL on local
+  Postgres, browser with FAKE Supabase. Not yet tried on the real project.
+
 ## Decisions
 - Stack: React, Vite, Tailwind 4, FastAPI, Supabase, Gemini, sentence-transformers.
 - sentence-transformers gets installed at Step 6 (heavy, not needed before).
@@ -82,6 +86,6 @@
 
 ## Next step
 Feature list requested 2026-12-27 (one at a time; deploy after testing). Order proposed, waiting for "ok":
-1. Structured profile  2. ATS resume from chat (PDF/Word)  3. Tailored resume hallucination check
+1. Structured profile (built, waiting for "ok")  2. ATS resume from chat (PDF/Word)  3. Tailored resume hallucination check
 4. Evaluation (match threshold, scores)  5. Prompt injection tests  6. Caching and model fallback
 7. Skill gap to course, adaptive mock interview  8. RAG with pgvector + evaluation  9. Deploy

@@ -69,3 +69,8 @@ main > div > :nth-child(n + 4) { animation-delay: 0.21s; }
 .shell section > form { box-shadow: 0 10px 30px #442d1d2e; transition: box-shadow 0.25s; }
 .shell section > form:focus-within { box-shadow: 0 0 0 4px #caa88266, 0 10px 30px #442d1d2e; }
 button.step:not(:disabled):hover { scale: 1.04; translate: 0 -8px; box-shadow: 0 16px 28px #442d1d4d; }
+
+progress { appearance: none; border: 0; border-radius: 99px; overflow: hidden; background: #F1D6AA; }
+progress::-webkit-progress-bar { background: #F1D6AA; }
+progress::-webkit-progress-value { background: #442D1D; transition: width 0.4s; }
+progress::-moz-progress-bar { background: #442D1D; }

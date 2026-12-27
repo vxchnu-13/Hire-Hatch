@@ -24,7 +24,7 @@ AI career agent web app for students and freshers. React + Vite + Tailwind, Fast
     npm install
     npm run dev                      # http://localhost:5173
 
-Supabase: run `supabase/001` to `006` in the SQL Editor, in order.
+Supabase: run `supabase/001` to `007` in the SQL Editor, in order.
 
 ## Deploy
 1. Backend on Render: New > Blueprint > this repo (`render.yaml`). Enter the four values it asks for.
