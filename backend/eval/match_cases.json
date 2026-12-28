@@ -1,0 +1,96 @@
+{
+ "resumes": {
+  "ece": "Asha R\nSKILLS\nPython, SQL, SQLite, Tkinter, REST API, Computer Networks\nEXPERIENCE\nNetworking Intern | Local ISP\n- Configured routers and switches and fixed connectivity problems.\nPROJECTS\nBanking system\n- Built a desktop banking application with password hashing using bcrypt.\n- Designed a relational database for accounts and transactions.\nCERTIFICATIONS\n- Azure AI Fundamentals: AI Overview\n- Principles of Generative AI",
+  "web": "Rahul K\nSKILLS\nHTML, CSS, JavaScript, React, Node.js, MongoDB, Git\nPROJECTS\nOnline food ordering site\n- Created responsive web pages that work on phones.\n- Wrote server endpoints for login and orders.\n- Deployed the application on Vercel.\nACTIVITIES\n- Led a team of four in a college hackathon.",
+  "data": "Meena S\nSKILLS\nPython, pandas, NumPy, scikit-learn, Matplotlib, MySQL, Excel\nPROJECTS\nStudent marks predictor\n- Trained regression models to predict exam results.\n- Cleaned missing values and made charts to present findings.\nACHIEVEMENTS\n- Presented a paper on neural networks at a college symposium."
+ },
+ "posts": [
+  {
+   "resume": "ece",
+   "jd": "Python Developer Intern. We are looking for a fresher with these skills: database design, Django, Docker, Git, password security, Python, REST API, SQL, unit testing.",
+   "skills": {
+    "Python": true,
+    "SQL": true,
+    "password security": true,
+    "database design": true,
+    "REST API": true,
+    "Git": false,
+    "Django": false,
+    "Docker": false,
+    "unit testing": false
+   }
+  },
+  {
+   "resume": "ece",
+   "jd": "Network Support Trainee. We are looking for a fresher with these skills: CCNA, cloud deployment, Computer Networks, firewall management, Linux administration, networking, router configuration, troubleshooting.",
+   "skills": {
+    "networking": true,
+    "router configuration": true,
+    "troubleshooting": true,
+    "Computer Networks": true,
+    "Linux administration": false,
+    "firewall management": false,
+    "CCNA": false,
+    "cloud deployment": false
+   }
+  },
+  {
+   "resume": "web",
+   "jd": "Frontend Developer Intern. We are looking for a fresher with these skills: Angular, Figma, Java, JavaScript, React, responsive design, teamwork, TypeScript, version control.",
+   "skills": {
+    "React": true,
+    "JavaScript": true,
+    "responsive design": true,
+    "version control": true,
+    "teamwork": true,
+    "TypeScript": false,
+    "Angular": false,
+    "Figma": false,
+    "Java": false
+   }
+  },
+  {
+   "resume": "web",
+   "jd": "Backend Developer Intern. We are looking for a fresher with these skills: authentication, GraphQL, Kubernetes, Node.js, NoSQL databases, PostgreSQL, Redis, REST APIs.",
+   "skills": {
+    "Node.js": true,
+    "REST APIs": true,
+    "NoSQL databases": true,
+    "authentication": true,
+    "PostgreSQL": false,
+    "Kubernetes": false,
+    "GraphQL": false,
+    "Redis": false
+   }
+  },
+  {
+   "resume": "data",
+   "jd": "Data Analyst Intern. We are looking for a fresher with these skills: big data, data cleaning, data visualisation, Power BI, Python, R programming, spreadsheets, SQL, Tableau.",
+   "skills": {
+    "Python": true,
+    "data cleaning": true,
+    "data visualisation": true,
+    "spreadsheets": true,
+    "SQL": true,
+    "Power BI": false,
+    "Tableau": false,
+    "R programming": false,
+    "big data": false
+   }
+  },
+  {
+   "resume": "data",
+   "jd": "Machine Learning Intern. We are looking for a fresher with these skills: computer vision, deep learning basics, machine learning, MLOps, natural language processing, regression, scikit-learn, TensorFlow.",
+   "skills": {
+    "machine learning": true,
+    "scikit-learn": true,
+    "regression": true,
+    "deep learning basics": true,
+    "TensorFlow": false,
+    "computer vision": false,
+    "natural language processing": false,
+    "MLOps": false
+   }
+  }
+ ]
+}

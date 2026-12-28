@@ -91,6 +91,12 @@
   Tested: pytest (25 passed), node tests (8 passed), vite build. Real use by user: card worked, but Gemini dropped all internships and certifications; fixed (internships always
   stay, projects/certifications never emptied). pytest (26 passed). Fix not yet tried on the real project.
 
+- Step 3 confirmed by user (tailored PDF has internships and certifications).
+- Feature 4, evaluation: backend/eval/run_match.py with 6 made-up job posts, 51 labelled skills. Threshold chosen on
+  half the posts, reported on the other half. Exact words only (measured): precision 1.00, recall 0.41,
+  score off by 31 points on average. Similarity model NOT yet measured (blocked here): run on the user's PC.
+  Labels were written by the assistant, not by recruiters. Tested: pytest (29 passed).
+
 ## Decisions
 - Stack: React, Vite, Tailwind 4, FastAPI, Supabase, Gemini, sentence-transformers.
 - sentence-transformers gets installed at Step 6 (heavy, not needed before).
@@ -100,6 +106,6 @@
 
 ## Next step
 Feature list requested 2026-12-27 (one at a time; deploy after testing).
-1. Structured profile (done)  2. ATS resume from chat (done; optional 1-page layout)  3. Tailored resume hallucination check (built, waiting for "ok")
-4. Evaluation (match threshold, scores)  5. Prompt injection tests  6. Caching and model fallback
+1. Structured profile (done)  2. ATS resume from chat (done; optional 1-page layout)  3. Tailored resume hallucination check (done)
+4. Evaluation (waiting for eval/results.md from the user's PC, then set THRESHOLD)  5. Prompt injection tests  6. Caching and model fallback
 7. Skill gap to course, adaptive mock interview  8. RAG with pgvector + evaluation  9. Deploy

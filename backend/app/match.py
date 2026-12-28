@@ -9,7 +9,7 @@ from app import chat
 from app.resume import current_user
 
 router = APIRouter()
-THRESHOLD = 0.45  # cosine similarity; not yet measured, Step 11 tunes it
+THRESHOLD = 0.45  # cosine similarity; measure with: python -m eval.run_match
 
 PROMPT = (
     "Extract the technical and professional skills this job post asks for. Reply with JSON only: "
@@ -59,15 +59,12 @@ def score(skills, resume):
     return matched, missing, bool(rest) and sims is None
 
 
-@router.post("/api/match")
-def match(req: MatchRequest, user=Depends(current_user), authorization: str = Header(default="")):
-    resume = chat.load_resume(user["id"], authorization)
-    if not resume.strip():
-        raise HTTPException(400, "Save your resume on the Profile page first.")
-    raw = chat.ask_gemini(PROMPT, [chat.Message(role="user", content=chat.redact(req.jd))])
+def extract(jd: str):
+    """Role name and skills Gemini reads from a job post."""
+    raw = chat.ask_gemini(PROMPT, [chat.Message(role="user", content=chat.redact(jd))])
     try:
         data = json.loads(re.search(r"\{.*\}", raw, re.S).group())
-        post = req.jd.lower()
+        post = jd.lower()
         # drop anything the model made up: the skill must appear in the post
         skills = list(dict.fromkeys(s.strip() for s in data["skills"] if s.strip() and s.strip().lower() in post))
         role = str(data.get("role") or "this role")[:60]
@@ -75,6 +72,15 @@ def match(req: MatchRequest, user=Depends(current_user), authorization: str = He
         raise HTTPException(502, "Could not read the skills from Gemini. Try again.")
     if not skills:
         raise HTTPException(422, "No skills found. Paste the full job post.")
+    return role, skills
+
+
+@router.post("/api/match")
+def match(req: MatchRequest, user=Depends(current_user), authorization: str = Header(default="")):
+    resume = chat.load_resume(user["id"], authorization)
+    if not resume.strip():
+        raise HTTPException(400, "Save your resume on the Profile page first.")
+    role, skills = extract(req.jd)
     matched, missing, exact_only = score(skills, resume)
     return {"role": role, "score": round(100 * len(matched) / len(skills)),
             "matched": matched, "missing": missing, "exact_only": exact_only}
