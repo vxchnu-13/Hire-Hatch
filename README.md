@@ -35,6 +35,7 @@ Supabase: run `supabase/001` to `007` in the SQL Editor, in order.
 5. Google Cloud > Clients: add the Vercel address to Authorized JavaScript origins.
 
 ## Limits
+- Prompt injection defences reduce the risk but cannot remove it (see `backend/app/guard.py`).
 - Free hosting sleeps when idle, so the first request is slow.
 - Hosted Match compares exact words only (`requirements-ml.txt` is not installed).
 - Gmail access works only for test users until Google verifies the app.

@@ -99,6 +99,11 @@
   0.50 and error 25.0. THRESHOLD set to 0.40. Gemini read 51/51 labelled skills with no extras. Small made-up set.
   Labels were written by the assistant, not by recruiters. Tested: pytest (29 passed).
 
+- Feature 5, prompt injection: app/guard.py removes common English "orders to the AI" from job posts, resumes and
+  answers, and strips tags that could close a data block; chat prompt hardened. Code already limits damage (copied
+  lines only, skills must be in the post). Pattern filter can be reworded around. Tested: pytest (32 passed).
+  Real model NOT yet attacked: run eval/run_injection.py on the user's PC (with and without --no-guard).
+
 ## Decisions
 - Stack: React, Vite, Tailwind 4, FastAPI, Supabase, Gemini, sentence-transformers.
 - sentence-transformers gets installed at Step 6 (heavy, not needed before).
@@ -109,5 +114,5 @@
 ## Next step
 Feature list requested 2026-12-27 (one at a time; deploy after testing).
 1. Structured profile (done)  2. ATS resume from chat (done; optional 1-page layout)  3. Tailored resume hallucination check (done)
-4. Evaluation (done)  5. Prompt injection tests  6. Caching and model fallback
+4. Evaluation (done)  5. Prompt injection tests (waiting for live results)  6. Caching and model fallback
 7. Skill gap to course, adaptive mock interview  8. RAG with pgvector + evaluation  9. Deploy

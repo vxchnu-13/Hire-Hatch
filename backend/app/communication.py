@@ -5,7 +5,7 @@ import re
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from app import chat
+from app import chat, guard
 from app.resume import current_user
 
 router = APIRouter()
@@ -62,5 +62,5 @@ def communication(req: CommunicationRequest, user=Depends(current_user)):
     if len(answers) < QUESTIONS:
         n = len(answers)
         return {"reply": f"Question {n + 1} of {QUESTIONS}. {random.choice(ASK[n])}"}
-    safe = [chat.Message(role=m.role, content=chat.redact(m.content) or "-") for m in req.messages]
+    safe = [chat.Message(role=m.role, content=guard.clean(chat.redact(m.content)).strip() or "-") for m in req.messages]
     return {"reply": report(chat.ask_gemini(GRADE, safe), answers, req.seconds)}

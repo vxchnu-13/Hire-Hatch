@@ -4,7 +4,7 @@ import re
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from app import chat
+from app import chat, guard
 from app.resume import current_user
 
 router = APIRouter()
@@ -50,7 +50,8 @@ def interview(req: InterviewRequest, user=Depends(current_user), authorization: 
     answers = sum(m.role == "user" for m in req.messages) - 1
     safe = [chat.Message(role=m.role, content=chat.redact(m.content) or "-") for m in req.messages]
     if answers >= QUESTIONS:
+        safe = [chat.Message(role=m.role, content=guard.clean(m.content).strip() or "-") for m in safe]
         return {"reply": report(chat.ask_gemini(GRADE.format(role=req.role), safe))}
-    resume = chat.redact(chat.load_resume(user["id"], authorization))
+    resume = guard.clean(chat.redact(chat.load_resume(user["id"], authorization)))
     system = ASK.format(role=req.role, n=answers + 1, total=QUESTIONS) + f"\n\n<resume>\n{resume}\n</resume>"
     return {"reply": chat.ask_gemini(system, safe, fast=True)}

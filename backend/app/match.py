@@ -5,7 +5,7 @@ from functools import lru_cache
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from app import chat
+from app import chat, guard
 from app.resume import current_user
 
 router = APIRouter()
@@ -61,7 +61,8 @@ def score(skills, resume):
 
 def extract(jd: str):
     """Role name and skills Gemini reads from a job post."""
-    raw = chat.ask_gemini(PROMPT, [chat.Message(role="user", content=chat.redact(jd))])
+    jd = guard.clean(jd)
+    raw = chat.ask_gemini(PROMPT, [chat.Message(role="user", content=chat.redact(jd).strip() or "-")])
     try:
         data = json.loads(re.search(r"\{.*\}", raw, re.S).group())
         post = jd.lower()
