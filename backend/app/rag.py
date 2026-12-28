@@ -8,7 +8,7 @@ import httpx
 KNOWLEDGE = Path(__file__).resolve().parents[1] / "knowledge"
 DIMENSIONS = 768  # must match vector(768) in supabase/008_knowledge.sql
 TOP_K = 3
-MIN_SIMILARITY = 0.55  # not measured yet: set it from python -m eval.run_rag
+MIN_SIMILARITY = 0.62  # from python -m eval.run_rag: right notes scored 0.69+, off-topic 0.56 or less
 
 
 def load_chunks() -> list[dict]:
