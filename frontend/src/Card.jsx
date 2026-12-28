@@ -20,6 +20,17 @@ export default function Body({ content, onInterview, onLearn, onTailor, onDownlo
     return (
       <div className="whitespace-normal">
         <p>Your <b>{r.role} resume</b> is saved in My Resumes.</p>
+        {r.left && (
+          <div className="mt-2 text-xs">
+            <p>Checked: every line is copied from your saved resume. Nothing new was written.</p>
+            {r.left.length > 0 && (
+              <details className="mt-1">
+                <summary className="cursor-pointer font-bold">Lines left out for this job ({r.left.length})</summary>
+                {r.left.map((x, i) => <p key={i} className="mt-1">{x}</p>)}
+              </details>
+            )}
+          </div>
+        )}
         <div className="mt-3 flex flex-wrap gap-2">
           <button className={pill} onClick={() => onDownload(r.id, 'pdf')}>Download PDF</button>
           <button className={pill} onClick={() => onDownload(r.id, 'docx')}>Download Word</button>

@@ -85,6 +85,11 @@
   not found in the resume are dropped; contacts are read locally. Fixed: phones starting with 0 were not redacted.
   Tested: pytest (20 passed), node tests (8 passed), browser with FAKE services. Not yet tried with real Gemini.
 
+- Feature 3, tailored resume hallucination check: lines were already copied from the original, but could be moved
+  under another job or project. Now Gemini only chooses and reorders sections and whole entries; education stays;
+  the chat card lists the lines left out. Heading detection is a heuristic for uploaded resumes.
+  Tested: pytest (25 passed), node tests (8 passed), vite build. Card not viewed in a browser; not tried with real Gemini.
+
 ## Decisions
 - Stack: React, Vite, Tailwind 4, FastAPI, Supabase, Gemini, sentence-transformers.
 - sentence-transformers gets installed at Step 6 (heavy, not needed before).
@@ -93,7 +98,7 @@
 - After each step: test, update this file, commit, push, wait for "ok".
 
 ## Next step
-Feature list requested 2026-12-27 (one at a time; deploy after testing). Order proposed, waiting for "ok":
-1. Structured profile (done)  2. ATS resume from chat (built, waiting for "ok")  3. Tailored resume hallucination check
+Feature list requested 2026-12-27 (one at a time; deploy after testing).
+1. Structured profile (done)  2. ATS resume from chat (done; optional 1-page layout)  3. Tailored resume hallucination check (built, waiting for "ok")
 4. Evaluation (match threshold, scores)  5. Prompt injection tests  6. Caching and model fallback
 7. Skill gap to course, adaptive mock interview  8. RAG with pgvector + evaluation  9. Deploy

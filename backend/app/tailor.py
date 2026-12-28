@@ -34,12 +34,67 @@ def split_lines(resume: str) -> list[str]:
     return out
 
 
+HEADINGS = ("summary", "profile", "objective", "skills", "education", "experience", "internships", "internship",
+            "projects", "certifications", "certificates", "courses", "achievements", "awards", "languages",
+            "activities", "interests", "hobbies", "strengths", "publications", "declaration")
+KEEP_WHOLE = ("summary", "profile", "objective", "skills", "education", "languages")
+SUB_LINE = re.compile(r"^([-•●*▪]|(tools|tech stack|technologies|link)\s*:)", re.I)
+
+
+def is_heading(line: str) -> bool:
+    words = line.rstrip(":").lower().split()
+    if not words or len(words) > 4 or any(c in line for c in ",|.") or words[-1] not in HEADINGS:
+        return False
+    return len(words) == 1 or line.isupper() or line.istitle()
+
+
+def items(body: list[int], lines: list[str]) -> list[list[int]]:
+    """Group one section into entries: a title line and the lines that belong to it."""
+    out: list[list[int]] = []
+    titled = False  # does the current entry start with a title, so bullets belong to it?
+    for i in body:
+        sub = SUB_LINE.match(lines[i]) is not None
+        if out and titled and (sub or lines[i].endswith(".")):
+            out[-1].append(i)
+        else:
+            out.append([i])
+            titled = not sub
+    return out
+
+
 def assemble(lines: list[str], picked: list) -> str:
-    """Build the resume from original lines only, so nothing can be invented."""
-    heading = next((i for i, x in enumerate(lines) if i and x.isupper()), min(3, len(lines)))
-    order = list(range(heading))  # name and contact lines always stay on top
-    order += [n for n in picked if type(n) is int and 0 <= n < len(lines)]
-    return "\n".join(lines[i] for i in dict.fromkeys(order))
+    """Build the resume from original lines only. Gemini can choose and reorder sections and whole
+    entries, but a bullet can never move under another job or project."""
+    starts = [i for i, x in enumerate(lines) if i and is_heading(x)]
+    if not starts:
+        return "\n".join(lines)  # no headings to guide us: leave the resume as it is
+    rank: dict[int, int] = {}
+    for position, n in enumerate(picked):
+        if type(n) is int and 0 <= n < len(lines):
+            rank.setdefault(n, position)
+    best = lambda group: min((rank[i] for i in group if i in rank), default=len(picked))
+
+    sections = []
+    for start, stop in zip(starts, starts[1:] + [len(lines)]):
+        name = lines[start].rstrip(":").lower().split()[-1]
+        body = list(range(start + 1, stop))
+        if name in KEEP_WHOLE:
+            kept = body if name == "education" or best([start, *body]) < len(picked) else []
+        else:
+            chosen = sorted((g for g in items(body, lines) if best(g) < len(picked)), key=best)
+            kept = [i for g in chosen for i in g]
+        if kept:
+            sections.append((best([start, *kept]), start, [start, *kept]))
+
+    order = list(range(starts[0]))  # name and contact lines always stay on top
+    order += [i for _, _, section in sorted(sections) for i in section]
+    return "\n".join(lines[i] for i in order)
+
+
+def left_out(lines: list[str], content: str) -> list[str]:
+    """Original lines that are not in the tailored resume, so the user can check them."""
+    used = content.splitlines()
+    return [x for x in lines if x not in used and not is_heading(x)]
 
 
 class TailorRequest(BaseModel):
@@ -59,7 +114,7 @@ def tailor(req: TailorRequest, user=Depends(current_user), authorization: str = 
         content = assemble(lines, list(picked))
     except (AttributeError, KeyError, TypeError, ValueError):
         raise HTTPException(502, "Gemini gave an unreadable answer. Try again.")
-    return {"content": content}
+    return {"content": content, "left_out": left_out(lines, content)}
 
 
 def to_docx(text: str) -> bytes:

@@ -125,7 +125,7 @@ export default function Chat({ session, view, onView, onLearn }) {
         body: JSON.stringify({ jd }),
       })
       const saved = check(await supabase.from('resumes').insert({ role, content: data.content }).select('id').single())
-      const answer = { role: 'assistant', content: RESUME + JSON.stringify({ id: saved.id, role }) }
+      const answer = { role: 'assistant', content: RESUME + JSON.stringify({ id: saved.id, role, left: data.left_out }) }
       check(await supabase.from('messages').insert({ chat_id: current.id, ...answer }))
       setMessages((list) => [...list, answer])
     } catch (e) {
