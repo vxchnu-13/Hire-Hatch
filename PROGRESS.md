@@ -131,6 +131,9 @@
   0.53. Right notes scored 0.69 to 0.84, off-topic best 0.52 to 0.56, so MIN_SIMILARITY is 0.62 (chosen on this
   same small set, not held out). Notes and question labels were written by the assistant.
 
+- First page redesign (user picked the "road" mock-up, in cream and coffee): frontend/src/Landing.jsx, landing.css.
+  Tested: vite build, desktop and phone screenshots. Not yet seen on the user's PC.
+
 ## Decisions
 - Stack: React, Vite, Tailwind 4, FastAPI, Supabase, Gemini, sentence-transformers.
 - sentence-transformers gets installed at Step 6 (heavy, not needed before).
