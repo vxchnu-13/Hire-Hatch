@@ -9,7 +9,7 @@ from app import chat
 from app.resume import current_user
 
 router = APIRouter()
-THRESHOLD = 0.45  # cosine similarity; measure with: python -m eval.run_match
+THRESHOLD = 0.40  # cosine similarity; chosen with: python -m eval.run_match
 
 PROMPT = (
     "Extract the technical and professional skills this job post asks for. Reply with JSON only: "

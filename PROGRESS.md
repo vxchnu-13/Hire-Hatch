@@ -94,7 +94,9 @@
 - Step 3 confirmed by user (tailored PDF has internships and certifications).
 - Feature 4, evaluation: backend/eval/run_match.py with 6 made-up job posts, 51 labelled skills. Threshold chosen on
   half the posts, reported on the other half. Exact words only (measured): precision 1.00, recall 0.41,
-  score off by 31 points on average. Similarity model NOT yet measured (blocked here): run on the user's PC.
+  score off by 31 points on average. Similarity model measured on the user's PC
+  (2026-12-28), test half: at 0.40 precision 1.00, recall 0.67, F1 0.80, score error 16.7 points; old 0.45 had recall
+  0.50 and error 25.0. THRESHOLD set to 0.40. Gemini read 51/51 labelled skills with no extras. Small made-up set.
   Labels were written by the assistant, not by recruiters. Tested: pytest (29 passed).
 
 ## Decisions
@@ -107,5 +109,5 @@
 ## Next step
 Feature list requested 2026-12-27 (one at a time; deploy after testing).
 1. Structured profile (done)  2. ATS resume from chat (done; optional 1-page layout)  3. Tailored resume hallucination check (done)
-4. Evaluation (waiting for eval/results.md from the user's PC, then set THRESHOLD)  5. Prompt injection tests  6. Caching and model fallback
+4. Evaluation (done)  5. Prompt injection tests  6. Caching and model fallback
 7. Skill gap to course, adaptive mock interview  8. RAG with pgvector + evaluation  9. Deploy
