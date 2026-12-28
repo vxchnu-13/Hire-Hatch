@@ -49,14 +49,16 @@ PROMPT = (
 
 @router.post("/api/course")
 def course(req: CourseRequest, user=Depends(current_user)):
-    raw = chat.ask_gemini(PROMPT.format(language=req.language), [chat.Message(role="user", content=req.skill)])
-    try:
-        data = Course.model_validate(json.loads(re.search(r"\{.*\}", raw, re.S).group()))
-        if any(q.answer >= len(q.options) for q in data.quiz):
-            raise ValueError("bad answer index")
-    except (AttributeError, ValueError, ValidationError):
-        raise HTTPException(502, "Gemini gave an incomplete course. Try again.")
-    return data
+    def read(raw: str) -> Course:
+        try:
+            data = Course.model_validate(json.loads(re.search(r"\{.*\}", raw, re.S).group()))
+            if any(q.answer >= len(q.options) for q in data.quiz):
+                raise ValueError("bad answer index")
+        except (AttributeError, ValueError, ValidationError):
+            raise HTTPException(502, "Gemini gave an incomplete course. Try again.")
+        return data
+
+    return chat.ask_cached(PROMPT.format(language=req.language), [chat.Message(role="user", content=req.skill)], read)
 
 
 class Certificate(BaseModel):

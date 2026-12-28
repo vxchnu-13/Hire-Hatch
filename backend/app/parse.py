@@ -89,10 +89,13 @@ def parse(user=Depends(current_user), authorization: str = Header(default="")):
     resume = chat.load_resume(user["id"], authorization)
     if not resume.strip():
         raise HTTPException(400, "Upload your resume below and click Save to profile first.")
-    raw = chat.ask_gemini(PROMPT, [chat.Message(role="user", content=chat.redact(resume)[:20000])])
-    try:
-        details = parse_details(raw, resume)
-        print("profile parse:", {k: len(details[k]) for k in LISTS}, "resume characters:", len(resume))
-        return {"details": details, "read": len(resume)}
-    except (AttributeError, TypeError, ValueError):
-        raise HTTPException(502, "Gemini gave an unreadable answer. Try again.")
+
+    def read(raw: str) -> dict:
+        try:
+            return parse_details(raw, resume)
+        except (AttributeError, TypeError, ValueError):
+            raise HTTPException(502, "Gemini gave an unreadable answer. Try again.")
+
+    details = chat.ask_cached(PROMPT, [chat.Message(role="user", content=chat.redact(resume)[:20000])], read)
+    print("profile parse:", {k: len(details[k]) for k in LISTS}, "resume characters:", len(resume))
+    return {"details": details, "read": len(resume)}

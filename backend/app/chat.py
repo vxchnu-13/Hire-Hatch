@@ -1,12 +1,13 @@
 import os
 import re
+import time
 from typing import Literal
 
 import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from app import guard
+from app import cache, guard
 from app.resume import current_user
 
 router = APIRouter()
@@ -83,6 +84,31 @@ def describe(details: dict) -> str:
     return redact("\n".join(lines))
 
 
+# seconds to leave a model alone after it fails, so the next request goes straight to one that works
+COOLDOWN = {404: 3600, 429: 60, 500: 30, 503: 30}
+resting: dict[str, float] = {}  # model name -> time it can be tried again
+
+
+def model_order(fast: bool) -> list[str]:
+    """Models to try, best first. Ones that failed recently go to the back."""
+    main = os.getenv("GEMINI_MODEL") or "gemini-3.8-flash"
+    light = os.getenv("GEMINI_FALLBACK_MODEL") or "gemini-3.5-flash-lite"
+    models = list(dict.fromkeys([light, main] if fast else [main, light]))
+    return sorted(models, key=lambda m: resting.get(m, 0) > time.monotonic())
+
+
+def ask_cached(system: str, messages: list[Message], read):
+    """ask_gemini, then read(reply). A reply is saved only if read accepts it, so Retry asks again."""
+    name = cache.key(os.getenv("GEMINI_MODEL"), system, [(m.role, m.content) for m in messages])
+    saved = cache.get(name)
+    if saved is not None:
+        return read(saved)
+    raw = ask_gemini(system, messages)
+    result = read(raw)
+    cache.put(name, raw)
+    return result
+
+
 def ask_gemini(system: str, messages: list[Message], fast: bool = False) -> str:
     key = os.getenv("GEMINI_API_KEY")
     if not key:
@@ -95,11 +121,10 @@ def ask_gemini(system: str, messages: list[Message], fast: bool = False) -> str:
         ],
     }
     base = os.getenv("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com")
-    status = 0
-    # second model is the fallback when the first is busy, over quota or unavailable
-    models = (os.getenv("GEMINI_MODEL") or "gemini-3.8-flash", "gemini-3.5-flash-lite")
+    status, limited = 0, False
+    # the next model is the fallback when one is busy, over quota or unavailable
     # fast: short spoken questions try the lighter model first and give up on a slow one sooner
-    for model in models[::-1] if fast else models:
+    for model in model_order(fast):
         try:
             res = httpx.post(f"{base}/v1beta/models/{model}:generateContent",
                              headers={"x-goog-api-key": key}, json=body, timeout=20 if fast else 60)
@@ -107,15 +132,20 @@ def ask_gemini(system: str, messages: list[Message], fast: bool = False) -> str:
             continue
         status = res.status_code
         if status == 200:
+            resting.pop(model, None)
             try:
                 parts = res.json()["candidates"][0]["content"]["parts"]
                 return "".join(p.get("text", "") for p in parts if not p.get("thought"))
             except (KeyError, IndexError):
                 raise HTTPException(502, "Gemini returned no answer. Try rephrasing.")
-        if status not in (404, 429, 500, 503):
+        if status not in COOLDOWN:
             break
-    if status == 429:
+        limited = limited or status == 429
+        resting[model] = time.monotonic() + COOLDOWN[status]
+    if limited:
         raise HTTPException(429, "Gemini free limit reached. Wait a minute and try again.")
+    if not status:
+        raise HTTPException(502, "Could not reach Gemini. Check your internet and try again.")
     raise HTTPException(502, f"Gemini request failed (status {status}). Check the API key.")
 
 

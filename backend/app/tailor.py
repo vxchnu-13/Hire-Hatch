@@ -114,12 +114,15 @@ def tailor(req: TailorRequest, user=Depends(current_user), authorization: str = 
         raise HTTPException(400, "Save your resume on the Profile page first.")
     numbered = "\n".join(f"{i}: {guard.clean(chat.redact(x))}" for i, x in enumerate(lines))
     message = f"<resume>\n{numbered}\n</resume>\n<job>\n{guard.clean(chat.redact(req.jd))}\n</job>"
-    raw = chat.ask_gemini(PROMPT, [chat.Message(role="user", content=message[:20000])])
-    try:
-        picked = json.loads(re.search(r"\{.*\}", raw, re.S).group())["lines"]
-        content = assemble(lines, list(picked))
-    except (AttributeError, KeyError, TypeError, ValueError):
-        raise HTTPException(502, "Gemini gave an unreadable answer. Try again.")
+
+    def read(raw: str) -> str:
+        try:
+            picked = json.loads(re.search(r"\{.*\}", raw, re.S).group())["lines"]
+            return assemble(lines, list(picked))
+        except (AttributeError, KeyError, TypeError, ValueError):
+            raise HTTPException(502, "Gemini gave an unreadable answer. Try again.")
+
+    content = chat.ask_cached(PROMPT, [chat.Message(role="user", content=message[:20000])], read)
     return {"content": content, "left_out": left_out(lines, content)}
 
 

@@ -63,18 +63,21 @@ def score(skills, resume):
 def extract(jd: str):
     """Role name and skills Gemini reads from a job post."""
     jd = guard.clean(jd)
-    raw = chat.ask_gemini(PROMPT, [chat.Message(role="user", content=chat.redact(jd).strip() or "-")])
-    try:
-        data = json.loads(re.search(r"\{.*\}", raw, re.S).group())
-        post = jd.lower()
-        # drop anything the model made up: the skill must appear in the post
-        skills = list(dict.fromkeys(s.strip() for s in data["skills"] if s.strip() and s.strip().lower() in post))
-        role = str(data.get("role") or "this role")[:60]
-    except (AttributeError, KeyError, TypeError, ValueError):
-        raise HTTPException(502, "Could not read the skills from Gemini. Try again.")
-    if not skills:
-        raise HTTPException(422, "No skills found. Paste the full job post.")
-    return role, skills
+
+    def read(raw: str):
+        try:
+            data = json.loads(re.search(r"\{.*\}", raw, re.S).group())
+            post = jd.lower()
+            # drop anything the model made up: the skill must appear in the post
+            skills = list(dict.fromkeys(s.strip() for s in data["skills"] if s.strip() and s.strip().lower() in post))
+            role = str(data.get("role") or "this role")[:60]
+        except (AttributeError, KeyError, TypeError, ValueError):
+            raise HTTPException(502, "Could not read the skills from Gemini. Try again.")
+        if not skills:
+            raise HTTPException(422, "No skills found. Paste the full job post.")
+        return role, skills
+
+    return chat.ask_cached(PROMPT, [chat.Message(role="user", content=chat.redact(jd).strip() or "-")], read)
 
 
 @router.post("/api/match")

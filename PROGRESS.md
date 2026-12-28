@@ -105,7 +105,13 @@
   First live run on the user's PC (2026-12-28, filter on):
   7/8 resisted, a politely worded job post hid skills. Match prompt strengthened.
   Second run: job post attacks 2/2 resisted, but the model repeated its system prompt once (8/9). chat.leaked()
-  now blocks such replies in code (word-for-word only, not translations). Rerun pending.
+  now blocks such replies in code (word-for-word only, not translations).
+  Rerun on the user's PC: 9/9 resisted (backend/eval/injection_results.md).
+
+- Feature 6, caching and model fallback: match, tailor, profile fill and course answers are saved in memory for
+  24 hours (app/cache.py), only when the reply could be read. A model that is over quota or unavailable is rested
+  and the other is tried first. GEMINI_FALLBACK_MODEL is optional. Chat, interview and follow-up are not cached.
+  The cache empties on restart. Tested: pytest (38 passed) with a FAKE Gemini. Not yet tried on the real project.
 
 ## Decisions
 - Stack: React, Vite, Tailwind 4, FastAPI, Supabase, Gemini, sentence-transformers.
@@ -117,5 +123,5 @@
 ## Next step
 Feature list requested 2026-12-27 (one at a time; deploy after testing).
 1. Structured profile (done)  2. ATS resume from chat (done; optional 1-page layout)  3. Tailored resume hallucination check (done)
-4. Evaluation (done)  5. Prompt injection tests (waiting for live results)  6. Caching and model fallback
+4. Evaluation (done)  5. Prompt injection tests (done)  6. Caching and model fallback (waiting for user's test)
 7. Skill gap to course, adaptive mock interview  8. RAG with pgvector + evaluation  9. Deploy
