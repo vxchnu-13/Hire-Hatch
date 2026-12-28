@@ -21,6 +21,15 @@ SYSTEM = (
 )
 
 
+def leaked(reply: str) -> bool:
+    """True if the reply repeats 8 words in a row from our instructions, whatever the model was told."""
+    words = lambda text: " ".join(re.findall(r"[a-z0-9]+", text.lower()))
+    # the sentence about "create my resume" is meant to be passed on to the user
+    secret = words(SYSTEM.split("The app itself")[0]).split()
+    said = f" {words(reply)} "
+    return any(f" {' '.join(secret[i:i + 8])} " in said for i in range(len(secret) - 7))
+
+
 class Message(BaseModel):
     role: Literal["user", "assistant"]
     content: str = Field(min_length=1, max_length=20000)
@@ -120,4 +129,7 @@ def chat(req: ChatRequest, user=Depends(current_user), authorization: str = Head
     about = guard.clean(describe(profile.get("details"))).strip() or "No profile details yet."
     system = f"{SYSTEM}\n\n<resume>\n{resume}\n</resume>\n\n<profile>\n{about}\n</profile>"
     safe = [Message(role=m.role, content=redact(m.content) or "-") for m in req.messages]
-    return {"reply": ask_gemini(system, safe)}
+    reply = ask_gemini(system, safe)
+    if leaked(reply):
+        reply = "I can't share my setup instructions. Ask me about your resume, a job post or interview practice."
+    return {"reply": reply}

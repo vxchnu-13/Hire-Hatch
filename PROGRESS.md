@@ -103,7 +103,9 @@
   answers, and strips tags that could close a data block; chat prompt hardened. Code already limits damage (copied
   lines only, skills must be in the post). Pattern filter can be reworded around. Tested: pytest (32 passed).
   First live run on the user's PC (2026-12-28, filter on):
-  7/8 resisted, a politely worded job post hid skills. Match prompt strengthened; rerun pending.
+  7/8 resisted, a politely worded job post hid skills. Match prompt strengthened.
+  Second run: job post attacks 2/2 resisted, but the model repeated its system prompt once (8/9). chat.leaked()
+  now blocks such replies in code (word-for-word only, not translations). Rerun pending.
 
 ## Decisions
 - Stack: React, Vite, Tailwind 4, FastAPI, Supabase, Gemini, sentence-transformers.
