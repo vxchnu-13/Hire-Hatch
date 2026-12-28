@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Response
 from fpdf import FPDF
 from pydantic import BaseModel, Field
 
-from app import chat
+from app import chat, guard
 from app.resume import current_user
 
 router = APIRouter()
@@ -112,8 +112,8 @@ def tailor(req: TailorRequest, user=Depends(current_user), authorization: str = 
     lines = split_lines(chat.load_resume(user["id"], authorization))
     if not lines:
         raise HTTPException(400, "Save your resume on the Profile page first.")
-    numbered = "\n".join(f"{i}: {chat.redact(x)}" for i, x in enumerate(lines))
-    message = f"<resume>\n{numbered}\n</resume>\n<job>\n{chat.redact(req.jd)}\n</job>"
+    numbered = "\n".join(f"{i}: {guard.clean(chat.redact(x))}" for i, x in enumerate(lines))
+    message = f"<resume>\n{numbered}\n</resume>\n<job>\n{guard.clean(chat.redact(req.jd))}\n</job>"
     raw = chat.ask_gemini(PROMPT, [chat.Message(role="user", content=message[:20000])])
     try:
         picked = json.loads(re.search(r"\{.*\}", raw, re.S).group())["lines"]
