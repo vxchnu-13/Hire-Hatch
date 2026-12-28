@@ -7,9 +7,12 @@ from pydantic import BaseModel, Field
 
 from app import chat, guard
 from app.resume import current_user
+from app.tailor import is_heading
 
 router = APIRouter()
 THRESHOLD = 0.40  # cosine similarity; chosen with: python -m eval.run_match
+# names of specific tools: similar wording is not proof of these, the resume has to name them
+EXACT_ONLY = {"git", "github", "docker", "kubernetes", "linux", "aws", "azure", "java", "excel"}
 
 PROMPT = (
     "Extract the technical and professional skills this job post asks for. Reply with JSON only: "
@@ -41,7 +44,7 @@ def similarity(skills, lines):
 
 
 def score(skills, resume):
-    lines = [line.strip() for line in resume.splitlines() if len(line.strip()) > 2]
+    lines = [line.strip() for line in resume.splitlines() if len(line.strip()) > 2 and not is_heading(line.strip())]
     matched, missing, rest = [], [], []
     for skill in skills:
         word = re.compile(rf"(?<![\w+#]){re.escape(skill)}(?![\w+#])", re.I)
@@ -53,7 +56,7 @@ def score(skills, resume):
     sims = similarity(rest, lines) if rest and lines else None
     for i, skill in enumerate(rest):
         best = max(range(len(lines)), key=lambda j: sims[i][j]) if sims else None
-        if best is not None and sims[i][best] >= THRESHOLD:
+        if best is not None and skill.lower() not in EXACT_ONLY and sims[i][best] >= THRESHOLD:
             matched.append({"skill": skill, "evidence": lines[best], "how": "similar"})
         else:
             missing.append(skill)

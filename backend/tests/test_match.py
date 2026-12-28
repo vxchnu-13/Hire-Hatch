@@ -14,3 +14,19 @@ def test_similar_and_model_unavailable(monkeypatch):
     assert match.score(["ML"], "Machine Learning")[0][0]["how"] == "similar"
     monkeypatch.setattr(match, "similarity", lambda s, l: None)
     assert match.score(["ML"], "Machine Learning")[1:] == (["ML"], True)
+
+
+def test_heading_or_similar_wording_is_not_proof_of_a_tool(monkeypatch):
+    from app import match as m
+
+    seen = []
+
+    def alike(skills, lines):  # a model that thinks everything looks similar
+        seen.extend(lines)
+        return [[0.9] * len(lines) for _ in skills]
+
+    monkeypatch.setattr(m, "similarity", alike)
+    matched, missing, _ = m.score(["Git", "web apps"], "PROJECTS\nWeb Development (HTML)")
+    assert missing == ["Git"]
+    assert [x["skill"] for x in matched] == ["web apps"]
+    assert "PROJECTS" not in seen

@@ -113,6 +113,10 @@
   and the other is tried first. GEMINI_FALLBACK_MODEL is optional. Chat, interview and follow-up are not cached.
   The cache empties on restart. Tested: pytest (38 passed) with a FAKE Gemini. Not yet tried on the real project.
 
+- Match fix (user test): "Git" was matched to the PROJECTS heading. Headings are no longer evidence, named tools
+  (match.EXACT_ONLY) need the exact word, and chat no longer gives its own match score. Threshold evaluation not
+  rerun after this change. Tested: pytest with a FAKE model and Gemini.
+
 ## Decisions
 - Stack: React, Vite, Tailwind 4, FastAPI, Supabase, Gemini, sentence-transformers.
 - sentence-transformers gets installed at Step 6 (heavy, not needed before).
