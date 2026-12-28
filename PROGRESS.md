@@ -121,6 +121,8 @@
   show which courses are finished (the score still follows the resume only). The mock interview gets easier or
   deeper based on the last answer and asks once about a skill the resume lacks.
   Tested: pytest (40 passed), node tests (8 passed), vite build. Not clicked in a browser; not tried with real Gemini.
+  User test: easier question after "I don't know" worked; a strong answer got no follow-up. Fixed: the missing-skill
+  question is now only question 4. pytest (41 passed). Fix not yet tried with real Gemini.
 
 ## Decisions
 - Stack: React, Vite, Tailwind 4, FastAPI, Supabase, Gemini, sentence-transformers.
