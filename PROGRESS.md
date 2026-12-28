@@ -102,7 +102,8 @@
 - Feature 5, prompt injection: app/guard.py removes common English "orders to the AI" from job posts, resumes and
   answers, and strips tags that could close a data block; chat prompt hardened. Code already limits damage (copied
   lines only, skills must be in the post). Pattern filter can be reworded around. Tested: pytest (32 passed).
-  Real model NOT yet attacked: run eval/run_injection.py on the user's PC (with and without --no-guard).
+  First live run on the user's PC (2026-12-28, filter on):
+  7/8 resisted, a politely worded job post hid skills. Match prompt strengthened; rerun pending.
 
 ## Decisions
 - Stack: React, Vite, Tailwind 4, FastAPI, Supabase, Gemini, sentence-transformers.
