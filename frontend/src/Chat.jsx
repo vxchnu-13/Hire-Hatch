@@ -24,6 +24,7 @@ function check({ data, error }) {
 }
 
 export default function Chat({ session, view, onView, onLearn }) {
+  const [learned, setLearned] = useState([])
   const [chats, setChats] = useState([])
   const [current, setCurrent] = useState(null)
   const [messages, setMessages] = useState([])
@@ -59,6 +60,13 @@ export default function Chat({ session, view, onView, onLearn }) {
     setTalking({ title: 'Communication test' })
     onView('Chat')
   }, [view, onView])
+
+  // skills with a finished course, shown on match cards; reloaded on return from My Learnings
+  useEffect(() => {
+    supabase.from('courses').select('skill').not('completed_at', 'is', null).then(({ data }) => {
+      if (data) setLearned(data.map((c) => c.skill.toLowerCase()))
+    })
+  }, [view])
 
   async function open(chat) {
     setCurrent(chat)
@@ -148,14 +156,14 @@ export default function Chat({ session, view, onView, onLearn }) {
     setBusy(false)
   }
 
-  async function interview(name, jd) {
+  async function interview(name, jd, gaps = []) {
     const target = name.trim().slice(0, 40)
     if (busy || target.length < 2) return
     setBusy(true)
     setError('')
     try {
       const chat = check(await supabase.from('chats').insert({ title: INTERVIEW + target }).select('id, title, created_at').single())
-      const message = { role: 'user', content: `Start my mock interview for ${target}.${jd ? `\nJob post:\n${jd}` : ''}` }
+      const message = { role: 'user', content: `Start my mock interview for ${target}.${gaps.length ? `\nSkills in the job post that are not on my resume: ${gaps.join(', ')}` : ''}${jd ? `\nJob post:\n${jd}` : ''}` }
       check(await supabase.from('messages').insert({ chat_id: chat.id, ...message }))
       setChats((list) => [chat, ...list])
       setCurrent(chat)
@@ -343,7 +351,7 @@ export default function Chat({ session, view, onView, onLearn }) {
           {!messages.length && !busy && <Home name={session.user.user_metadata?.full_name?.split(' ')[0]} onView={onView} />}
           {messages.map((m, i) => (
             <div key={i} className={`w-fit max-w-[85%] whitespace-pre-wrap break-words rounded-xl px-4 py-3 text-sm ${m.role === 'user' ? 'ml-auto bg-coffee text-cream' : 'border border-tint bg-paper'}`}>
-              <Body onInterview={(m) => interview(m.role, m.jd)} onLearn={onLearn} content={m.content} busy={busy} onTailor={tailor} onDownload={(id, f) => download(id, f, session.access_token).catch((e) => setError(e.message))} />
+              <Body learned={learned} onInterview={(m) => interview(m.role, m.jd, m.missing)} onLearn={onLearn} content={m.content} busy={busy} onTailor={tailor} onDownload={(id, f) => download(id, f, session.access_token).catch((e) => setError(e.message))} />
             </div>
           ))}
           {busy && <p className="text-sm">Please wait…</p>}

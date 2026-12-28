@@ -117,6 +117,11 @@
   (match.EXACT_ONLY) need the exact word, and chat no longer gives its own match score. Threshold evaluation not
   rerun after this change. Tested: pytest with a FAKE model and Gemini.
 
+- Feature 7, skill gap to course and adaptive interview: match cards offer a course for every missing skill and
+  show which courses are finished (the score still follows the resume only). The mock interview gets easier or
+  deeper based on the last answer and asks once about a skill the resume lacks.
+  Tested: pytest (40 passed), node tests (8 passed), vite build. Not clicked in a browser; not tried with real Gemini.
+
 ## Decisions
 - Stack: React, Vite, Tailwind 4, FastAPI, Supabase, Gemini, sentence-transformers.
 - sentence-transformers gets installed at Step 6 (heavy, not needed before).
@@ -127,5 +132,5 @@
 ## Next step
 Feature list requested 2026-12-27 (one at a time; deploy after testing).
 1. Structured profile (done)  2. ATS resume from chat (done; optional 1-page layout)  3. Tailored resume hallucination check (done)
-4. Evaluation (done)  5. Prompt injection tests (done)  6. Caching and model fallback (waiting for user's test)
-7. Skill gap to course, adaptive mock interview  8. RAG with pgvector + evaluation  9. Deploy
+4. Evaluation (done)  5. Prompt injection tests (done)  6. Caching and model fallback (done)
+7. Skill gap to course, adaptive mock interview (waiting for user's test)  8. RAG with pgvector + evaluation  9. Deploy

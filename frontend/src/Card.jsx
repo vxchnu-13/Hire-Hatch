@@ -13,7 +13,7 @@ function bold(text) {
   return text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))
 }
 
-export default function Body({ content, onInterview, onLearn, onTailor, onDownload, busy }) {
+export default function Body({ content, onInterview, onLearn, onTailor, onDownload, busy, learned = [] }) {
   const pill = 'rounded-full bg-tint px-4 py-1.5 text-xs font-bold disabled:opacity-60'
   if (content.startsWith(RESUME)) {
     const r = JSON.parse(content.slice(RESUME.length))
@@ -48,12 +48,15 @@ export default function Body({ content, onInterview, onLearn, onTailor, onDownlo
     )
   }
   const m = JSON.parse(content.slice(MATCH.length))
+  const studied = (s) => learned.includes(s.toLowerCase())
+  const completed = m.missing.filter(studied)
   return (
     <div className="whitespace-normal">
       <b>Match score: {m.score}%</b>
       <p className="mt-1">{m.role}</p>
       <p className="mt-2">You have: {m.matched.map((x) => x.skill).join(', ') || 'none yet'}</p>
       <p>Not found in your resume: {m.missing.join(', ') || 'nothing'}</p>
+      {completed.length > 0 && <p className="mt-1 text-xs">Course completed: {completed.join(', ')}. The score changes only when your resume shows the skill, so add it once you can use it.</p>}
       {m.matched.length > 0 && (
         <details className="mt-2">
           <summary className="cursor-pointer font-bold">Resume evidence</summary>
@@ -67,7 +70,7 @@ export default function Body({ content, onInterview, onLearn, onTailor, onDownlo
       <div className="mt-3 flex flex-wrap gap-2">
         <button className={pill} disabled={busy || !m.jd} onClick={() => onTailor(m)}>Tailor my resume</button>
         <button className={pill} disabled={busy} onClick={() => onInterview(m)}>Mock interview</button>
-        {m.missing.slice(0, 2).map((s) => <button key={s} className={pill} onClick={() => onLearn(s)}>Learn {s}</button>)}
+        {m.missing.filter((s) => !studied(s)).map((s) => <button key={s} className={pill} onClick={() => onLearn(s)}>Learn {s}</button>)}
       </div>
     </div>
   )
