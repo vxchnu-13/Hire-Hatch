@@ -7,6 +7,7 @@ AI career agent web app for students and freshers. React + Vite + Tailwind, Fast
 - Courses with quiz, certificate and badges
 - Mock interview (text or voice) and spoken-English communication test
 - Job tracker with calendar, in-app notifications, proof-of-application and follow-up drafts
+- Chat answers draw on career notes found by meaning (Gemini embeddings, Supabase pgvector)
 - Read-only Gmail updates: mail is read in the browser and not sent to the server or the AI
 
 ## Run locally
@@ -24,7 +25,8 @@ AI career agent web app for students and freshers. React + Vite + Tailwind, Fast
     npm install
     npm run dev                      # http://localhost:5173
 
-Supabase: run `supabase/001` to `007` in the SQL Editor, in order.
+Supabase: run `supabase/001` to `008` in the SQL Editor, in order.
+Then load the career notes: `cd backend && python -m app.ingest`
 
 ## Deploy
 1. Backend on Render: New > Blueprint > this repo (`render.yaml`). Enter the four values it asks for.

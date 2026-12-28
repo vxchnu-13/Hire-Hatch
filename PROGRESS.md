@@ -124,6 +124,11 @@
   User test: easier question after "I don't know" worked; a strong answer got no follow-up. Fixed: the missing-skill
   question is now only question 4. pytest (41 passed). Fix not yet tried with real Gemini.
 
+- Feature 8, RAG: 18 career notes in backend/knowledge, embedded with gemini-embedding-2 (768) into pgvector
+  (supabase/008_knowledge.sql, python -m app.ingest). Chat gets the 3 closest and names them under the reply.
+  Evaluation: python -m eval.run_rag (hit@1, hit@3, MRR against a shared-words baseline). MIN_SIMILARITY 0.55 is
+  not measured yet. Notes and question labels were written by the assistant.
+
 ## Decisions
 - Stack: React, Vite, Tailwind 4, FastAPI, Supabase, Gemini, sentence-transformers.
 - sentence-transformers gets installed at Step 6 (heavy, not needed before).
@@ -135,4 +140,4 @@
 Feature list requested 2026-12-27 (one at a time; deploy after testing).
 1. Structured profile (done)  2. ATS resume from chat (done; optional 1-page layout)  3. Tailored resume hallucination check (done)
 4. Evaluation (done)  5. Prompt injection tests (done)  6. Caching and model fallback (done)
-7. Skill gap to course, adaptive mock interview (waiting for user's test)  8. RAG with pgvector + evaluation  9. Deploy
+7. Skill gap to course, adaptive mock interview (done)  8. RAG with pgvector + evaluation (waiting for user's run)  9. Deploy

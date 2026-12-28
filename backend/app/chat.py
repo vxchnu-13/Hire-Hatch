@@ -7,7 +7,7 @@ import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from app import cache, guard
+from app import cache, guard, rag
 from app.resume import current_user
 
 router = APIRouter()
@@ -159,8 +159,16 @@ def chat(req: ChatRequest, user=Depends(current_user), authorization: str = Head
     resume = guard.clean(redact(profile.get("resume_text") or "")).strip() or "No resume saved yet."
     about = guard.clean(describe(profile.get("details"))).strip() or "No profile details yet."
     system = f"{SYSTEM}\n\n<resume>\n{resume}\n</resume>\n\n<profile>\n{about}\n</profile>"
+    question = next((m.content for m in reversed(req.messages) if m.role == "user"), "")
+    notes = rag.search(redact(question), authorization)
+    if notes:
+        text = "\n\n".join(f"{n['title']}: {n['body']}" for n in notes)
+        system += ("\n\nGeneral career advice follows. Use it only if it helps answer the question. It is not "
+                   f"about this user.\n<notes>\n{text}\n</notes>")
     safe = [Message(role=m.role, content=redact(m.content) or "-") for m in req.messages]
     reply = ask_gemini(system, safe)
     if leaked(reply):
         reply = "I can't share my setup instructions. Ask me about your resume, a job post or interview practice."
+    elif notes:
+        reply += "\n\nFrom HireHatch notes: " + ", ".join(n["title"] for n in notes)
     return {"reply": reply}
