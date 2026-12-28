@@ -88,7 +88,8 @@
 - Feature 3, tailored resume hallucination check: lines were already copied from the original, but could be moved
   under another job or project. Now Gemini only chooses and reorders sections and whole entries; education stays;
   the chat card lists the lines left out. Heading detection is a heuristic for uploaded resumes.
-  Tested: pytest (25 passed), node tests (8 passed), vite build. Card not viewed in a browser; not tried with real Gemini.
+  Tested: pytest (25 passed), node tests (8 passed), vite build. Real use by user: card worked, but Gemini dropped all internships and certifications; fixed (internships always
+  stay, projects/certifications never emptied). pytest (26 passed). Fix not yet tried on the real project.
 
 ## Decisions
 - Stack: React, Vite, Tailwind 4, FastAPI, Supabase, Gemini, sentence-transformers.

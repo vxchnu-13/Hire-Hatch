@@ -57,7 +57,7 @@ def test_education_stays_and_left_out_is_listed():
     out = assemble(lines, [at("- Networks, NPTEL"), "Docker expert", 999])
     assert "VSB COLLEGE" in out and "- Cloud, AWS" not in out
     assert set(out.splitlines()) <= set(lines)
-    assert "- Cloud, AWS" in left_out(lines, out) and "PyBank" in left_out(lines, out)
+    assert "- Cloud, AWS" in left_out(lines, out)
 
 
 def test_uploaded_resume_without_bullets_or_known_headings():
@@ -65,3 +65,11 @@ def test_uploaded_resume_without_bullets_or_known_headings():
     assert assemble(lines, [3]).splitlines() == lines
     plain = ["Vishnu", "v@x.com", "Some text", "More text"]
     assert assemble(plain, [3]).splitlines() == plain
+
+
+def test_internships_and_certifications_are_never_dropped():
+    lines, at = resume()
+    out = assemble(lines, [at("PyBank")])  # the model picked nothing else
+    for x in ("Intern | BSNL", "Intern | AT Broadband", "- Networks, NPTEL", "- Cloud, AWS"):
+        assert x in out
+    assert "DeepShield" not in out

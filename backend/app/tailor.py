@@ -38,6 +38,8 @@ HEADINGS = ("summary", "profile", "objective", "skills", "education", "experienc
             "projects", "certifications", "certificates", "courses", "achievements", "awards", "languages",
             "activities", "interests", "hobbies", "strengths", "publications", "declaration")
 KEEP_WHOLE = ("summary", "profile", "objective", "skills", "education", "languages")
+KEEP_ALL_ENTRIES = ("experience", "internships", "internship")  # reordered, never dropped
+KEEP_IF_NONE_PICKED = ("projects", "certifications", "certificates", "courses")
 SUB_LINE = re.compile(r"^([-•●*▪]|(tools|tech stack|technologies|link)\s*:)", re.I)
 
 
@@ -64,7 +66,8 @@ def items(body: list[int], lines: list[str]) -> list[list[int]]:
 
 def assemble(lines: list[str], picked: list) -> str:
     """Build the resume from original lines only. Gemini can choose and reorder sections and whole
-    entries, but a bullet can never move under another job or project."""
+    entries, but a bullet can never move under another job or project. Education and internships always
+    stay, and a projects or certifications section is never emptied."""
     starts = [i for i, x in enumerate(lines) if i and is_heading(x)]
     if not starts:
         return "\n".join(lines)  # no headings to guide us: leave the resume as it is
@@ -81,8 +84,11 @@ def assemble(lines: list[str], picked: list) -> str:
         if name in KEEP_WHOLE:
             kept = body if name == "education" or best([start, *body]) < len(picked) else []
         else:
-            chosen = sorted((g for g in items(body, lines) if best(g) < len(picked)), key=best)
-            kept = [i for g in chosen for i in g]
+            entries = items(body, lines)
+            chosen = [g for g in entries if best(g) < len(picked)]
+            if name in KEEP_ALL_ENTRIES or (not chosen and name in KEEP_IF_NONE_PICKED):
+                chosen = entries
+            kept = [i for g in sorted(chosen, key=best) for i in g]
         if kept:
             sections.append((best([start, *kept]), start, [start, *kept]))
 
