@@ -134,6 +134,10 @@
 - First page redesign (user picked the "road" mock-up, in cream and coffee): frontend/src/Landing.jsx, landing.css.
   Tested: vite build, desktop and phone screenshots. Not yet seen on the user's PC.
 
+- Deployed (2026-12-29): backend https://hirehatch-api.onrender.com, frontend https://hire-hatch.vercel.app.
+- Certificate redesigned with a medal and corner ribbons; hosted signature comes from SIGNATURE_B64 on Render.
+  Tested: pytest, PDF rendered and viewed with the user's signature.
+
 ## Decisions
 - Stack: React, Vite, Tailwind 4, FastAPI, Supabase, Gemini, sentence-transformers.
 - sentence-transformers gets installed at Step 6 (heavy, not needed before).
